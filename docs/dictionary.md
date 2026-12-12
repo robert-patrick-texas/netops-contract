@@ -181,7 +181,7 @@ Owner when integrated: vakr. Owner when alone: vakr discovery; sunstone link end
 | `name_key` (required) | string, min 1, max 100 | no | name in the one comparison form of interface-names.json (P-331). (device, name_key) is the match key across projects. | interface-names.json | derived from name, derived | exchange |
 | `if_index` | integer, >= 1 | yes | The ifIndex the device used at the last discovery. Never a key: it can change on reload. |  | vakr, observed | exchange, api |
 | `description` | string, max 255 | yes | The description set on the device (ifAlias). |  | vakr, discovered | exchange, api |
-| `speed_mbps` | number >= 0, step 0.01; Mb/s | yes | The speed the device reports (ifHighSpeed). |  | vakr, discovered | exchange, api |
+| `speed_mbps` | number >= 0, at most two decimals; Mb/s | yes | The speed the device reports (ifHighSpeed). |  | vakr, discovered | exchange, api |
 | `mac` | string | yes | The port's MAC address, lower-case, colon-separated. | lower case, colons | vakr, discovered | exchange, api |
 
 ## CarrierNetwork
@@ -252,9 +252,9 @@ Owner when integrated: hirdir. Owner when alone: the local operator (vakr annota
 | `carrier_hid` | HID: UUIDv7, lower case | yes | The primary carrier's vendor record in hirdir. |  | hirdir, configured | exchange, api, storage |
 | `carrier_circuit_id` | string, max 200 | yes | The ID the primary carrier gives the circuit, as the carrier writes it (P-340). |  | hirdir, configured | exchange, api, storage |
 | `carriers` | list of CircuitCarrier | no | The other carriers, each with its role, side and ID. |  | hirdir, configured | exchange, api, storage |
-| `port_mbps` | number >= 0, step 0.01; Mb/s | yes | The speed of the port the circuit is delivered on. |  | hirdir, configured | exchange, api, storage |
-| `down_mbps` | number >= 0, step 0.01; Mb/s | yes | The rate the circuit is limited to toward the A side. null: the port's speed. |  | hirdir, configured | exchange, api, storage |
-| `up_mbps` | number >= 0, step 0.01; Mb/s | yes | The rate the circuit is limited to away from the A side. null: the port's speed. |  | hirdir, configured | exchange, api, storage |
+| `port_mbps` | number >= 0, at most two decimals; Mb/s | yes | The speed of the port the circuit is delivered on. |  | hirdir, configured | exchange, api, storage |
+| `down_mbps` | number >= 0, at most two decimals; Mb/s | yes | The rate the circuit is limited to toward the A side. null: the port's speed. |  | hirdir, configured | exchange, api, storage |
+| `up_mbps` | number >= 0, at most two decimals; Mb/s | yes | The rate the circuit is limited to away from the A side. null: the port's speed. |  | hirdir, configured | exchange, api, storage |
 | `a` (required) | object | no | The A side. |  | ,  |  |
 | `z` | object | yes | The Z side. null: nothing is on record for it. A circuit into a carrier network names it here, in carrier_network_id. |  | ,  |  |
 
@@ -286,7 +286,7 @@ Owner when integrated: sunstone. Owner when alone: sunstone. Stage 2.
 | `a` (required) | object | no | One end of a link: a device and its port. |  | ,  |  |
 | `b` (required) | object | no | One end of a link: a device and its port. |  | ,  |  |
 | `circuit_id` | string | yes | The circuit the link carries. |  | sunstone, configured | exchange |
-| `speed_mbps` | number >= 0, step 0.01; Mb/s | yes | The documented speed of the link. |  | sunstone, configured | exchange, api |
+| `speed_mbps` | number >= 0, at most two decimals; Mb/s | yes | The documented speed of the link. |  | sunstone, configured | exchange, api |
 | `source` | one of: `documented`, `discovered` | no | documented: a person wrote it. discovered: a tool proposed it from neighbor data and no person has confirmed it. |  | sunstone, configured | exchange, api |
 
 ## DeviceObservation
@@ -322,8 +322,8 @@ Owner when integrated: vakr. Owner when alone: vakr. Stage 2.
 | `oper_status` | one of: `up`, `down`, `testing`, `unknown`, `dormant`, `not_present`, `lower_layer_down` | yes | ifOperStatus, in IF-MIB's terms. |  | vakr, observed | exchange, api |
 | `in_bps` | number, >= 0; bit/s | yes | Inbound traffic in bit/s over the poll interval. |  | vakr, observed | exchange, api |
 | `out_bps` | number, >= 0; bit/s | yes | Outbound traffic in bit/s over the poll interval. |  | vakr, observed | exchange, api |
-| `in_capacity_mbps` | number >= 0, step 0.01; Mb/s | yes | The inbound rate in_pct is measured against. For a circuit: its rate in that direction (down_mbps on the A side, up_mbps on the Z side); else the port's speed. |  | vakr, derived | exchange, api |
-| `out_capacity_mbps` | number >= 0, step 0.01; Mb/s | yes | The outbound rate out_pct is measured against, as in_capacity_mbps the other way round. |  | vakr, derived | exchange, api |
+| `in_capacity_mbps` | number >= 0, at most two decimals; Mb/s | yes | The inbound rate in_pct is measured against. For a circuit: its rate in that direction (down_mbps on the A side, up_mbps on the Z side); else the port's speed. |  | vakr, derived | exchange, api |
+| `out_capacity_mbps` | number >= 0, at most two decimals; Mb/s | yes | The outbound rate out_pct is measured against, as in_capacity_mbps the other way round. |  | vakr, derived | exchange, api |
 | `capacity_basis` | one of: `circuit`, `override`, `port` | yes | Where the capacities come from: the circuit's rates, a person's override in vakr, or the port's speed. |  | vakr, derived | exchange, api |
 | `in_pct` | number, >= 0; % | yes | in_bps as a percent of in_capacity_mbps. May pass 100: a circuit can burst above its rate. |  | vakr, derived | exchange, api |
 | `out_pct` | number, >= 0; % | yes | out_bps as a percent of out_capacity_mbps. May pass 100. |  | vakr, derived | exchange, api |

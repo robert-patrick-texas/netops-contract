@@ -133,3 +133,29 @@ def test_one_port_has_one_key(name: str) -> None:
     """Every spelling of a port compares the same."""
     table = contract.load(contract.NAMES)["types"]
     assert contract.interface_key(name, table) == "gigabitethernet0/0/1"
+
+
+def with_rate(rate: float) -> dict:
+    """Return the first example with a circuit's download rate set."""
+    bundle = contract.load(contract.EXAMPLES / "valid" / "04-hirdir-after-join.json")
+    bundle["circuits"][0]["down_mbps"] = rate
+    return bundle
+
+
+@pytest.mark.parametrize("rate", [0, 0.07, 0.29, 1.13, 1.54, 4.35, 8.2, 9.95, 100000.01, 1e3])
+def test_a_rate_of_two_decimals_is_valid(rate: float) -> None:
+    """A float is not a whole number of hundredths, so the decimals it is written with count."""
+    assert contract.validate(with_rate(rate), strict=True)[0] == []
+
+
+def test_every_rate_of_two_decimals_is_valid() -> None:
+    """None of the rates from 0.01 to 1,000 is refused, as one in nine was."""
+    circuits = [{"down_mbps": json.loads(f"{n / 100:.2f}")} for n in range(1, 100_001)]
+    assert contract.check_rates({"circuits": circuits}) == []
+
+
+@pytest.mark.parametrize("rate", [1.545, 0.001])
+def test_a_rate_of_three_decimals_is_refused(rate: float) -> None:
+    """In any record, at any depth, with the path of the field."""
+    errors = contract.validate(with_rate(rate), strict=True)[0]
+    assert errors == [f"rate: .circuits[0].down_mbps = {rate} has more than two decimals"]
