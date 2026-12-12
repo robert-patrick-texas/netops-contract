@@ -44,6 +44,32 @@ def test_an_optional_field_is_a_minor_step(tmp_path: Path) -> None:
     assert run_diff(tmp_path, new) == 1
 
 
+def test_a_new_optional_list_in_the_bundle_is_a_minor_step(tmp_path: Path) -> None:
+    """A new list at the top of a bundle passes with a minor step, and not with a patch."""
+    new = copy.deepcopy(BASE)
+    new["properties"]["racks"] = {"type": "array", "items": {"$ref": "#/$defs/Location"}}
+    new["x-version"] = "1.1.0"
+    assert run_diff(tmp_path, new) == 0
+    new["x-version"] = "1.0.1"
+    assert run_diff(tmp_path, new) == 1
+
+
+@pytest.mark.parametrize("change", ["remove", "retype", "require"])
+def test_a_narrower_bundle_needs_a_major_step(tmp_path: Path, change: str) -> None:
+    """A list that is removed, changed or made required is refused with a minor step."""
+    new = copy.deepcopy(BASE)
+    if change == "remove":
+        del new["properties"]["links"]
+    elif change == "retype":
+        new["properties"]["links"] = {"type": "object"}
+    else:
+        new["required"].append("links")
+    new["x-version"] = "1.1.0"
+    assert run_diff(tmp_path, new) == 1
+    new["x-version"], new["$id"] = "2.0.0", "netops/exchange/2"
+    assert run_diff(tmp_path, new) == 0
+
+
 def test_a_rename_needs_a_major_step(tmp_path: Path) -> None:
     """A renamed field is refused with a minor step."""
     new = copy.deepcopy(BASE)
@@ -62,6 +88,36 @@ def test_a_change_of_meaning_needs_a_step(tmp_path: Path) -> None:
     assert run_diff(tmp_path, new) == 1
     new["x-version"] = "1.0.1"
     assert run_diff(tmp_path, new) == 0
+
+
+@pytest.mark.parametrize("change", ["unit", "rule"])
+def test_a_change_of_a_shared_meaning_needs_a_step(tmp_path: Path, change: str) -> None:
+    """A reworded shared type, or a reworded rule of the bundle, is refused until the version moves."""
+    new = copy.deepcopy(BASE)
+    if change == "unit":
+        new["$defs"]["Mbps"]["description"] = "A configured rate in bits per second."
+    else:
+        new["x-rules"]["missing"] = "A field left out is zero."
+    assert run_diff(tmp_path, new) == 1
+    new["x-version"] = "1.0.1"
+    assert run_diff(tmp_path, new) == 0
+
+
+def test_a_new_value_of_a_shared_list_is_a_minor_step(tmp_path: Path) -> None:
+    """A value added to a shared type's list passes with a minor step, and not with a patch."""
+    new = copy.deepcopy(BASE)
+    new["$defs"]["RecordStatus"]["enum"].append("archived")
+    new["x-version"] = "1.1.0"
+    assert run_diff(tmp_path, new) == 0
+    new["x-version"] = "1.0.1"
+    assert run_diff(tmp_path, new) == 1
+
+
+def test_a_version_step_alone_is_no_change(tmp_path: Path) -> None:
+    """The version and its status are not themselves a change of the contract."""
+    new = copy.deepcopy(BASE)
+    new["x-version"], new["x-status"] = "1.0.1", "accepted"
+    assert contract.changes(BASE, new) == []
 
 
 def test_a_consumer_ignores_a_field_it_does_not_know() -> None:

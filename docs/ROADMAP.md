@@ -6,8 +6,8 @@ project.
 
 ## Next
 
-- [ ] `contract.py diff` calls a new optional list at the top of a bundle a breaking change,
-      where the rule says a minor step. Fix it before 1.0.0 is accepted.
+- [ ] Accept contract 1.0.0 (D-15), when hirdir's exporter and vakr's importer both pass the
+      shared examples.
 
 ## Not done yet
 
@@ -27,13 +27,14 @@ project.
       tool sees of a stack's units comes with it.
 - [ ] **karvi's inventory from a bundle**, as CSV, once D-10 is decided.
 - [ ] **Change bundles** from hirdir's audit trail (D-11).
-- [ ] Contract 1.0.0 accepted (D-15).
 
 ## Done
 
 - [x] The contract's first draft, its examples, the interface-name vectors, the checker,
       the dictionary, the crosswalk and the diagram (the data-sharing review, 2026-12-11).
 - [x] This repository published on GitHub (2026-12-12).
+- [x] `contract.py diff` compares the bundle itself, and the wording of shared types and
+      rules, by the same rules as every field.
 - [x] sunstone's link ids settled (D-12): each end's device key and port.
 - [x] What sunstone's topology needs (D-16): carrier networks, several devices on a side of a
       circuit, a model's kind and type, and the units of a stack.

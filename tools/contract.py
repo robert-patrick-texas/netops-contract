@@ -1253,9 +1253,10 @@ def changes(old: Json, new: Json) -> list[tuple[str, str]]:
             found.append(("breaking", f"definition {name} removed"))
         else:
             found += def_changes(name, before, after)
-    if shape(old["properties"]) != shape(new["properties"]):
-        found.append(("breaking", "the bundle's top-level fields changed"))
-    return found
+    # The bundle itself is compared as any definition is, without what each version changes.
+    apart = ("$defs", "$id", "x-version", "x-status")
+    before, after = ({k: v for k, v in s.items() if k not in apart} for s in (old, new))
+    return found + def_changes("Bundle", before, after)
 
 
 def def_changes(name: str, before: Json, after: Json) -> list[tuple[str, str]]:
@@ -1291,10 +1292,14 @@ def def_changes(name: str, before: Json, after: Json) -> list[tuple[str, str]]:
         found.append(("breaking", f"{name}.{field} became required"))
     for field in sorted(old_req - new_req):
         found.append(("additive", f"{name}.{field} became optional"))
-    if shape({k: v for k, v in before.items() if k not in ("properties", "required")}) != shape(
-        {k: v for k, v in after.items() if k not in ("properties", "required")}
-    ):
-        found.append(("breaking", f"{name}'s own rules changed"))
+    old_own, new_own = (
+        {k: v for k, v in d.items() if k not in ("properties", "required")} for d in (before, after)
+    )
+    if shape(old_own) != shape(new_own):
+        kind = "additive" if widened(old_own, new_own) else "breaking"
+        found.append((kind, f"{name} now accepts {'more' if kind == 'additive' else 'other'} values"))
+    elif old_own != new_own:
+        found.append(("semantic", f"{name}'s own wording or notes changed: a person reviews the meaning"))
     return found
 
 
