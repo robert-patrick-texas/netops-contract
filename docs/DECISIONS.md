@@ -36,6 +36,7 @@ Also decided, and recorded where it applies:
 | D-10 | Who holds a device's operating system family? karvi needs it to choose commands, and no inventory has it. `Device.os_family` waits for an owner. | hirdir's catalog, as a fact of the model |
 | D-11 | Full bundles, or a change feed? | Full bundles with tombstones, until hirdir's change feed (its P-223, after 1.0.0) |
 | D-12 | What is a sunstone link's id? Today it is built from both ends' names, so a rename changes it and drops what was saved about the link. | Key a link by its ends' device keys and interface names, or give it an id of its own. Needed before sunstone keys its saved state by `hid` (its SI-01) |
+| D-16 | What must the format add before sunstone can draw its topology from a hirdir bundle? Four things that hirdir holds and sunstone's proposals use are not in it: carrier networks (a circuit that ends in one has `z: null`, so which network is lost); more than one device on a side of a circuit; a model's `kind` and `type`; and the members of a stack, with their roles and positions. A fifth question goes with them: does the catalog itself come in a bundle, or from hirdir's API? | Add the four as optional fields while the contract is a draft, before hirdir builds its export (0.9.20). Settle the catalog with vakr's ADR-038 |
 | D-15 | When is contract 1.0.0 accepted? Until then it is a draft, and any change is free. | When hirdir's exporter and vakr's importer both pass the shared examples |
 
 ## Proposed

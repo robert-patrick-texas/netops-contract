@@ -6,12 +6,9 @@ project.
 
 ## Next
 
-- [ ] Publish this repository on GitHub, at the Architect's word.
-- [ ] Carry the decisions of 2026-12-12 into hirdir: its Integrations page says vakr and
-      sunstone read hirdir's API, and now they read a bundle; a bundle export joins the
-      0.9.20 plan.
-- [ ] Carry them into sunstone: SI-01, SI-02, SI-03, SI-05, SI-08 and SI-09 read bundles,
-      and D-12 settles link ids before SI-01.
+- [ ] Settle what the format must add for sunstone's topology (D-16), before hirdir builds
+      its export.
+- [ ] Settle sunstone's link ids (D-12), before its SI-01.
 
 ## Not done yet
 
@@ -35,5 +32,9 @@ project.
 
 - [x] The contract's first draft, its examples, the interface-name vectors, the checker,
       the dictionary, the crosswalk and the diagram (the data-sharing review, 2026-12-11).
+- [x] This repository published on GitHub (2026-12-12).
+- [x] The decisions of 2026-12-12 carried into hirdir (its Integrations page, P-346, and
+      the amended P-329, P-331, P-332 and P-341) and into sunstone (its SI-01, SI-02, SI-03,
+      SI-05, SI-08 and SI-09).
 - [x] The changes the decisions of 2026-12-12 ask for: registrations and an audience, the
       capacity of each direction, and the `deleted` reason on a tombstone.
