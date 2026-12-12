@@ -1,0 +1,28 @@
+[project]
+name = "netops-contract"
+version = "0" # the contract's version is x-version in contract/netops-exchange.schema.json
+description = "The shared exchange format of hirdir, vakr, sunstone, karvi and lldp-runner"
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+    "jsonschema>=4.26.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
+]

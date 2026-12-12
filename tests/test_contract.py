@@ -1,0 +1,79 @@
+"""Tests of the contract's change rule, and of what a consumer tolerates.
+
+`make check` also runs `tools/contract.py check`, which covers the schema, the examples,
+the interface-name vectors, the crosswalk and the generated files.
+"""
+
+import argparse
+import copy
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("contract", ROOT / "tools" / "contract.py")
+assert _spec is not None and _spec.loader is not None
+contract = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(contract)
+
+BASE = contract.load(contract.SCHEMA)
+
+
+def run_diff(tmp_path: Path, new: dict) -> int:
+    """Write the current schema and a changed one, and return the diff's exit code."""
+    old_path, new_path = tmp_path / "old.json", tmp_path / "new.json"
+    old_path.write_text(json.dumps(BASE))
+    new_path.write_text(json.dumps(new))
+    return contract.cmd_diff(argparse.Namespace(old=str(old_path), new=str(new_path)))
+
+
+def test_check_passes() -> None:
+    """The contract, its examples and its generated files agree."""
+    assert contract.cmd_check(argparse.Namespace()) == 0
+
+
+def test_an_optional_field_is_a_minor_step(tmp_path: Path) -> None:
+    """Adding an optional field passes with a minor step, and not with a patch."""
+    new = copy.deepcopy(BASE)
+    new["$defs"]["Interface"]["properties"]["lag_id"] = {"type": ["string", "null"], "description": "x"}
+    new["x-version"] = "1.1.0"
+    assert run_diff(tmp_path, new) == 0
+    new["x-version"] = "1.0.1"
+    assert run_diff(tmp_path, new) == 1
+
+
+def test_a_rename_needs_a_major_step(tmp_path: Path) -> None:
+    """A renamed field is refused with a minor step."""
+    new = copy.deepcopy(BASE)
+    site = new["$defs"]["Site"]["properties"]
+    site["timezone"] = site.pop("time_zone")
+    new["x-version"] = "1.1.0"
+    assert run_diff(tmp_path, new) == 1
+    new["x-version"], new["$id"] = "2.0.0", "netops/exchange/2"
+    assert run_diff(tmp_path, new) == 0
+
+
+def test_a_change_of_meaning_needs_a_step(tmp_path: Path) -> None:
+    """A reworded description is refused until the version moves."""
+    new = copy.deepcopy(BASE)
+    new["$defs"]["Circuit"]["properties"]["down_mbps"]["description"] = "The rate toward the Z side."
+    assert run_diff(tmp_path, new) == 1
+    new["x-version"] = "1.0.1"
+    assert run_diff(tmp_path, new) == 0
+
+
+def test_a_consumer_ignores_a_field_it_does_not_know() -> None:
+    """An unknown field fails a producer and not a consumer."""
+    bundle = contract.load(contract.EXAMPLES / "valid" / "01-hirdir-alone.json")
+    bundle["devices"][0]["from_a_newer_minor_version"] = 1
+    assert contract.validate(bundle, strict=True)[0]
+    assert contract.validate(bundle, strict=False)[0] == []
+
+
+@pytest.mark.parametrize("name", ["Gi0/0/1", "GigabitEthernet0/0/1", " gi0/0/1 "])
+def test_one_port_has_one_key(name: str) -> None:
+    """Every spelling of a port compares the same."""
+    table = contract.load(contract.NAMES)["types"]
+    assert contract.interface_key(name, table) == "gigabitethernet0/0/1"

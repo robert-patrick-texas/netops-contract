@@ -1,0 +1,11 @@
+# Local notes and status, kept in the launch folder above this repository; never committed
+/STATUS.md
+/CLAUDE.local.md
+/local-notes/
+/.claude/
+
+# Tools
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,26 @@
+# Every push and pull request runs `make check`. A pull request also checks that its
+# version step covers what it changes; a line marked "semantic" asks for a review of the
+# meaning.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: make check
+      - name: Version step covers the change
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git show "origin/${BASE_REF}:contract/netops-exchange.schema.json" > "${RUNNER_TEMP}/base.schema.json"
+          uv run tools/contract.py diff "${RUNNER_TEMP}/base.schema.json" contract/netops-exchange.schema.json
