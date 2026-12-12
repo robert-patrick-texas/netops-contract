@@ -5,16 +5,21 @@ erDiagram
   Site }o--o| Region : "is in"
   Location }o--|| Site : "is part of"
   Location }o--o| Location : "sits in"
+  DeviceGroup ||--o{ GroupMember : "has"
   Device }o--o| Site : "is at"
   Device }o--o| Location : "is in"
   Device }o--o| Operator : "is run by"
   Device }o--o| DeviceGroup : "is a member of"
   Interface }o--|| Device : "belongs to"
+  CircuitEnd ||--o{ CircuitDevice : "has"
+  CircuitDevice }o--|| Device : "is"
+  CircuitDevice |o--o| Interface : "is port"
   Circuit ||--|{ CircuitEnd : "has"
   CircuitEnd }o--o| Site : "reaches"
   CircuitEnd }o--o| Location : "reaches"
   CircuitEnd }o--o| Device : "lands on"
   CircuitEnd |o--o| Interface : "is port"
+  CircuitEnd }o--o| CarrierNetwork : "ends in"
   Link ||--|{ LinkEnd : "has"
   LinkEnd }o--|| Device : "ends at"
   LinkEnd |o--o| Interface : "is port"
@@ -54,6 +59,10 @@ erDiagram
     string id PK
     uuid hid UK
   }
+  GroupMember {
+    string id PK
+    uuid hid UK
+  }
   Device {
     string id PK
     uuid hid UK
@@ -67,11 +76,20 @@ erDiagram
     string device_id FK
     string name_key UK
   }
+  CarrierNetwork {
+    string id PK
+    uuid hid UK
+  }
+  CircuitDevice {
+    string device_id FK
+    string interface_id FK
+  }
   CircuitEnd {
     string site_id FK
     string location_id FK
     string device_id FK
     string interface_id FK
+    string carrier_network_id FK
   }
   Circuit {
     string id PK
@@ -116,7 +134,7 @@ erDiagram
   classDef observation fill:#f1f5f9,stroke:#475569,color:#0f172a,stroke-dasharray:4 3
   classDef ext fill:#fef3c7,stroke:#92400e,color:#3b1d02,stroke-dasharray:6 3
   class Region,Site,Location,Operator place
-  class DeviceGroup,Device,Interface device
-  class CircuitEnd,Circuit,LinkEnd,Link connection
+  class DeviceGroup,GroupMember,Device,Interface device
+  class CarrierNetwork,CircuitDevice,CircuitEnd,Circuit,LinkEnd,Link connection
   class DeviceObservation,InterfaceObservation,NeighborObservation observation
   class hirdir_CatalogEntry,hirdir_Registration,vakr_InterfaceAnnotation,sunstone_SavedState,karvi_InventoryRow ext

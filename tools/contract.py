@@ -71,6 +71,7 @@ LIST_OF = {
     "DeviceGroup": "device_groups",
     "Device": "devices",
     "Interface": "interfaces",
+    "CarrierNetwork": "carrier_networks",
     "Circuit": "circuits",
     "Link": "links",
     "DeviceObservation": "device_observations",
@@ -174,7 +175,7 @@ def resolve(schema: Json, prop: Json) -> Json:
 
 
 def embedded_target(schema: Json, prop: Json) -> str | None:
-    """Return the embedded entity a property holds (CircuitEnd, LinkEnd), if any.
+    """Return the embedded entity a property holds, alone or in a list, if any.
 
     Args:
         schema: The contract schema.
@@ -186,7 +187,8 @@ def embedded_target(schema: Json, prop: Json) -> str | None:
     Raises:
         None.
     """
-    refs = [prop.get("$ref")] + [o.get("$ref") for o in prop.get("oneOf", [])]
+    refs = [prop.get("$ref"), prop.get("items", {}).get("$ref")]
+    refs += [o.get("$ref") for o in prop.get("oneOf", [])]
     for ref in filter(None, refs):
         name = ref.split("/")[-1]
         if schema["$defs"][name].get("x-entity", {}).get("embedded_in"):
@@ -341,23 +343,24 @@ def records(bundle: Json, entity: str) -> list[Json]:
     return bundle.get(LIST_OF[entity], [])
 
 
-def dig(record: Json, path: tuple[str, ...]) -> Any:
-    """Follow a path of keys into a record.
+def dig(record: Json, path: tuple[str, ...]) -> list[Any]:
+    """Follow a path of keys into a record, through every item of a list on the way.
 
     Args:
         record: A record.
         path: Keys to follow.
 
     Returns:
-        The value, or None when any step is missing or null.
+        The values found, without any that is missing or null.
 
     Raises:
         None.
     """
-    value: Any = record
+    found: list[Any] = [record]
     for key in path:
-        value = value.get(key) if isinstance(value, dict) else None
-    return value
+        steps = [value.get(key) for value in found if isinstance(value, dict)]
+        found = [v for step in steps for v in (step if isinstance(step, list) else [step])]
+    return [value for value in found if value is not None]
 
 
 def check_keys(bundle: Json, schema: Json) -> list[str]:
@@ -391,8 +394,9 @@ def check_keys(bundle: Json, schema: Json) -> list[str]:
                     errors.append(f"key: hid {hid} is on a {owners[hid]} and a {name}")
                 owners[hid] = name
             for path, target in ref_fields(schema, name) if name in entities(schema) else []:
-                value = dig(rec, path)
-                if value is not None and value not in ids[target]:
+                for value in dig(rec, path):
+                    if value in ids[target]:
+                        continue
                     level = "warning" if bundle.get("mode") == "changes" else "reference"
                     errors.append(
                         f"{level}: {name} {rec.get('id')!r} {'.'.join(path)} = "
@@ -455,6 +459,8 @@ def check_values(bundle: Json, table: list[Json]) -> list[str]:
             errors.append(f"unique: device {pair[0]!r} has two interfaces {pair[1]!r}")
         ports.add(pair)
     errors += check_places(bundle)
+    errors += check_sides(bundle)
+    errors += check_members(bundle)
     errors += check_times(bundle)
     errors += check_addresses(bundle)
     for link in bundle.get("links", []):
@@ -501,6 +507,52 @@ def check_places(bundle: Json) -> list[str]:
                     errors.append(f"place: {kind} {start!r} is its own ancestor")
                     break
                 node, steps = parents.get(node), steps + 1
+    return errors
+
+
+def check_sides(bundle: Json) -> list[str]:
+    """Check that a circuit's side ends in one kind of place, and names a device once.
+
+    Args:
+        bundle: The bundle.
+
+    Returns:
+        One line per error.
+
+    Raises:
+        None.
+    """
+    errors: list[str] = []
+    for circuit in bundle.get("circuits", []):
+        for side in ("a", "z"):
+            end = circuit.get(side) or {}
+            if end.get("carrier_network_id") and (end.get("site_id") or end.get("location_id")):
+                errors.append(f"side: circuit {circuit['id']!r} {side} names a carrier network and a place")
+            devices = dig(end, ("device_id",)) + dig(end, ("other_devices", "device_id"))
+            if len(devices) != len(set(devices)):
+                errors.append(f"side: circuit {circuit['id']!r} {side} names one device twice")
+    return errors
+
+
+def check_members(bundle: Json) -> list[str]:
+    """Check that a group's units have their own keys, and one master at most.
+
+    Args:
+        bundle: The bundle.
+
+    Returns:
+        One line per error.
+
+    Raises:
+        None.
+    """
+    errors: list[str] = []
+    for group in bundle.get("device_groups", []):
+        ids = dig(group, ("members", "id"))
+        if len(ids) != len(set(ids)):
+            errors.append(f"member: two units of group {group['id']!r} have one id")
+        if dig(group, ("members", "role")).count("master") > 1:
+            errors.append(f"member: group {group['id']!r} has two masters")
     return errors
 
 
@@ -1026,7 +1078,7 @@ def gen_er(schema: Json) -> str:
     for name, ent in shown.items():
         holder = ent["x-entity"].get("embedded_in")
         if holder:
-            out.append(f'  {holder} ||--|{{ {name} : "has"')
+            out.append(f'  {holder} {ent["x-entity"].get("cardinality", "||--|{")} {name} : "has"')
         for field, prop in ent["properties"].items():
             ref = prop.get("x-ref")
             if ref:

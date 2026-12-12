@@ -512,6 +512,35 @@
    ]
   },
   {
+   "id": "device.kind_type",
+   "concept": "Model kind and type",
+   "canonical": [
+    "Device.kind",
+    "Device.type"
+   ],
+   "hirdir": [
+    "`catalog_entries.kind` (fixed values), `catalog_entries.type` (the editable list `catalog_type`)",
+    "I"
+   ],
+   "vakr": [
+    "the model's `kind` and `type`, matched by collection policies (ADR-038)",
+    "P"
+   ],
+   "sunstone": [
+    "`kind`, `type` (SI-04)",
+    "P"
+   ],
+   "mapping": "Direct once built. A consumer does not hard-code the types: a site may change hirdir's list.",
+   "tags": [
+    "gap"
+   ],
+   "evidence": [
+    "hirdir@8445eec:src/hirdir/db/models.py:265-266",
+    "vakr@e72b2de:docs/adr/ADR-038-observed-hardware-and-object-sets.md:114",
+    "sunstone@1e437de:docs/DECISIONS.md:178-181"
+   ]
+  },
+  {
    "id": "device.admin_state",
    "concept": "Whether to watch the device",
    "canonical": [
@@ -667,10 +696,6 @@
     "CSV `groups` (labels)",
     "I"
    ],
-   "lldp-runner": [
-    "`system.stack_members[]` (observed)",
-    "I"
-   ],
    "mapping": "Same word, other meaning: vakr's and karvi's groups are labels, like tags; hirdir's are stacks and clusters. Only hirdir's kind is shared as DeviceGroup. Labels stay each project's own.",
    "tags": [
     "homonym",
@@ -680,6 +705,45 @@
     "hirdir@8445eec:src/hirdir/db/models.py:613-664",
     "vakr@e72b2de:src/vakr/adapters/sqlite/metadata/sql/0001_initial.sql:106-118",
     "karvi@5b7a1c6:inventory/model.go:76-77"
+   ]
+  },
+  {
+   "id": "device.group_members",
+   "concept": "Units of a stack",
+   "canonical": [
+    "DeviceGroup.members",
+    "GroupMember.id",
+    "GroupMember.name",
+    "GroupMember.role",
+    "GroupMember.position",
+    "GroupMember.serial_number",
+    "GroupMember.pid"
+   ],
+   "hirdir": [
+    "`device_group_members` {item, `role`, `position`}; the item's `serial_number` and model",
+    "I"
+   ],
+   "vakr": [
+    "members as seen, within the stack's device (ADR-038)",
+    "P"
+   ],
+   "sunstone": [
+    "`groups[].members` (SI-06)",
+    "P"
+   ],
+   "lldp-runner": [
+    "`system.stack_members[]` (observed)",
+    "I"
+   ],
+   "mapping": "Only what is on record is shared here. What vakr and lldp-runner see of a unit is an observation, and has no place in the contract yet (ADR-038). A unit is not a device: the stack is.",
+   "tags": [
+    "gap"
+   ],
+   "evidence": [
+    "hirdir@8445eec:src/hirdir/db/models.py:653-664",
+    "vakr@e72b2de:docs/adr/ADR-038-observed-hardware-and-object-sets.md:81-84",
+    "sunstone@1e437de:docs/DECISIONS.md:198-203",
+    "lldp-runner@7f74a82:src/lldp_runner/models.py:99-132"
    ]
   },
   {
@@ -1467,10 +1531,14 @@
     "CircuitEnd.location_id",
     "CircuitEnd.device_id",
     "CircuitEnd.interface_id",
-    "CircuitEnd.note"
+    "CircuitEnd.note",
+    "CircuitEnd.other_devices",
+    "CircuitDevice.device_id",
+    "CircuitDevice.interface",
+    "CircuitDevice.interface_id"
    ],
    "hirdir": [
-    "`a_location_hid`; `z_location_hid` or `z_group_hid` or `z_note`; `circuit_devices` {item, `side`}",
+    "`a_location_hid`; `z_location_hid` or `z_group_hid` or `z_note`; `circuit_devices` {item or group, `side`}, any number on a side",
     "I"
    ],
    "vakr": [
@@ -1481,14 +1549,45 @@
     "link ends `a` and `b` {`device`, `interface`}",
     "I"
    ],
-   "mapping": "hirdir's sides are places plus devices; sunstone's are ports. The contract holds both on each end.",
+   "mapping": "hirdir's sides are places plus devices; sunstone's are ports. The contract holds both on each end. Where hirdir has several devices on one side, the first goes in device_id and the rest in other_devices. A hirdir group that is not one device is sent as its members.",
    "tags": [
     "gap"
    ],
    "evidence": [
     "hirdir@8445eec:src/hirdir/db/models.py:1004-1011",
+    "hirdir@8445eec:src/hirdir/db/models.py:1079-1096",
     "lab-evidence/hirdir/02-api-circuit.json",
     "lab-evidence/sunstone/02c-link-circuit-before.json"
+   ]
+  },
+  {
+   "id": "circuit.network",
+   "concept": "Carrier network",
+   "canonical": [
+    "CircuitEnd.carrier_network_id",
+    "CarrierNetwork.id",
+    "CarrierNetwork.name",
+    "CarrierNetwork.carrier",
+    "CarrierNetwork.carrier_hid"
+   ],
+   "hirdir": [
+    "`circuit_groups` of the kind `network` {`name`, `carrier_hid`}, named by `circuits.z_group_hid`",
+    "I"
+   ],
+   "sunstone": [
+    "`transports[]` {`name`, `kind`, `provider`, `service`}, named by a link's end `{transport: NAME}`",
+    "I"
+   ],
+   "mapping": "Alias: a carrier network is sunstone's transport, and provider becomes carrier (SI-03). sunstone's kind, service and technology have no match in hirdir, and stay its own. hirdir's groups of the kind collection are not shared.",
+   "tags": [
+    "alias",
+    "gap"
+   ],
+   "evidence": [
+    "hirdir@8445eec:src/hirdir/db/models.py:1008-1011",
+    "hirdir@8445eec:src/hirdir/db/models.py:1133-1156",
+    "sunstone@1e437de:backend/src/sunstone/model.py:187-193",
+    "sunstone@1e437de:backend/src/sunstone/model.py:442-456"
    ]
   },
   {
@@ -1878,5 +1977,5 @@
    ]
   }
  ],
- "verified": "Checked cell by cell against the five commits by an independent verifier; its 34 corrections are applied (verification/corrections.json)."
+ "verified": "Checked cell by cell against the five commits by an independent verifier; its 34 corrections are applied (verification/corrections.json). Added after that check, and read against the same commits by their author alone: device.kind_type, device.group_members, circuit.network, and the second half of circuit.ends."
 }

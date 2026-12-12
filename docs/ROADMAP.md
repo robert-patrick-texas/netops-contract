@@ -6,8 +6,6 @@ project.
 
 ## Next
 
-- [ ] Settle what the format must add for sunstone's topology (D-16), before hirdir builds
-      its export.
 - [ ] Settle sunstone's link ids (D-12), before its SI-01.
 
 ## Not done yet
@@ -24,6 +22,8 @@ project.
 - [ ] **The interface-name table checked** against walks of real devices that have `Hu`,
       `Twe`, `Fo` and `Et` ports (D-08).
 - [ ] **lldp-runner writes neighbor observations** for sunstone's discovery.
+- [ ] **The catalog**: in a bundle, or from hirdir's API (D-17), with vakr's ADR-038. What a
+      tool sees of a stack's units comes with it.
 - [ ] **karvi's inventory from a bundle**, as CSV, once D-10 is decided.
 - [ ] **Change bundles** from hirdir's audit trail (D-11).
 - [ ] Contract 1.0.0 accepted (D-15).
@@ -33,6 +33,8 @@ project.
 - [x] The contract's first draft, its examples, the interface-name vectors, the checker,
       the dictionary, the crosswalk and the diagram (the data-sharing review, 2026-12-11).
 - [x] This repository published on GitHub (2026-12-12).
+- [x] What sunstone's topology needs (D-16): carrier networks, several devices on a side of a
+      circuit, a model's kind and type, and the units of a stack.
 - [x] The decisions of 2026-12-12 carried into hirdir (its Integrations page, P-346, and
       the amended P-329, P-331, P-332 and P-341) and into sunstone (its SI-01, SI-02, SI-03,
       SI-05, SI-08 and SI-09).

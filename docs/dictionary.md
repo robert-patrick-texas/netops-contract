@@ -109,6 +109,23 @@ Owner when integrated: hirdir. Owner when alone: not held. Stage 3.
 | `type` (required) | one of: `stack`, `cluster`, `controller_domain`, `custom` | no | What kind of group it is. |  | hirdir, configured | exchange, api |
 | `managed_as` | one of: `one`, `members`, `members_and_cluster` | yes | For a cluster: managed as one device, as its members, or both. |  | hirdir, configured | exchange, api |
 | `expected_members` | integer, >= 1 | yes | How many members the group should have. |  | hirdir, configured | exchange, api |
+| `members` | list of GroupMember | no | The hardware that makes up a group that is one device: a stack, or a cluster managed as one. A member here is not a Device. Where a group's members are devices of their own, each one names the group in group_id instead. |  | hirdir, configured | exchange, api |
+
+## GroupMember
+
+One unit inside a group that is one device, such as a switch in a stack: what is on record for it, never what a tool sees.
+
+Owner when integrated: hirdir. Owner when alone: not held. Stage 3. Held inside DeviceGroup.
+
+| Field | Type and constraints | Null | Meaning | Normalization | Authority, kind | Where |
+|---|---|---|---|---|---|---|
+| `id` (required) | string, min 1, max 200 | no | The producer's own key for the record. Unique within its entity in the bundle, and stable across bundles from the same producer. References in the bundle use it. |  | producer, configured | exchange |
+| `hid` | HID: UUIDv7, lower case | yes | The record's HID in hirdir, when the producer knows it. The preferred key across projects. A replacement of standalone hardware gives a device a new HID; see Device.replaces. | lower-case canonical UUID text | hirdir, configured | exchange, api, storage |
+| `name` | string, max 200 | yes | The unit's own name, where it has one. A stack's member often has none. |  | hirdir, configured | exchange, api |
+| `role` | one of: `master`, `active`, `standby`, `member` | yes | The role meant for the unit: master or member in a stack; active, standby or member in a cluster. Which unit is seen to be master is an observation, and is not here. |  | hirdir, configured | exchange, api |
+| `position` | integer, >= 0 | yes | The unit's number in the stack. Never a key: hirdir still holds older stacks where two units share one. On Cisco it is the first number of the unit's port names: Gi2/0/1 is on unit 2. |  | hirdir, configured | exchange, api |
+| `serial_number` | string, max 100 | yes | The unit's serial number on record. | trimmed; compared without case | hirdir, configured | exchange, api |
+| `pid` | string, max 100 | yes | The maker's product ID for the unit's model. The units of one stack may differ. |  | hirdir, configured | exchange, api |
 
 ## Device
 
@@ -140,6 +157,8 @@ Owner when integrated: hirdir. Owner when alone: the local operator (each projec
 | `pid` | string, max 100 | yes | The maker's product ID for the model. |  | hirdir, configured | exchange, api |
 | `model_name` | string, max 200 | yes | The model's name for people. |  | hirdir, configured | exchange, api |
 | `catalog_entry_hid` | HID: UUIDv7, lower case | yes | The model's catalog entry in hirdir. |  | hirdir, configured | exchange, api, storage |
+| `kind` | one of: `hardware`, `virtual_machine`, `virtual_context`, `container`, `software`, `service` | yes | What sort of thing the model is, from hirdir's catalog. A virtual_context is a virtual device inside a switch or firewall. |  | hirdir, configured | exchange, api |
+| `type` | string, max 100 | yes | The type of the model, from hirdir's editable catalog_type list (switch, router, firewall, wireless-controller...). |  | hirdir, configured | exchange, api |
 | `function` | string, max 100 | yes | What the device does, from hirdir's editable catalog_function list (core, aggregation, edge, access...). sunstone's role is worked out from it. |  | hirdir, configured | exchange, api |
 | `os_family` | string, max 50 | yes | The operating system family, in karvi's built-in names, such as cisco_ios. karvi needs it to choose commands. No inventory holds it yet. |  | undecided (D-10), configured | exchange |
 | `admin_state` | one of: `enabled`, `maintenance`, `disabled`, `retired` | no | Whether the device should be watched now. hirdir's intent maps to it by the table on its Integrations page. |  | hirdir, configured | exchange, api, storage |
@@ -165,6 +184,36 @@ Owner when integrated: vakr. Owner when alone: vakr discovery; sunstone link end
 | `speed_mbps` | number >= 0, step 0.01; Mb/s | yes | The speed the device reports (ifHighSpeed). |  | vakr, discovered | exchange, api |
 | `mac` | string | yes | The port's MAC address, lower-case, colon-separated. | lower case, colons | vakr, discovered | exchange, api |
 
+## CarrierNetwork
+
+A network that a carrier or someone else runs, and that circuits end in: the Internet, a private MPLS network, a metro Ethernet region or a cloud on-ramp. It has no place and no devices.
+
+Owner when integrated: hirdir. Owner when alone: the local operator (sunstone transport). Stage 3.
+
+| Field | Type and constraints | Null | Meaning | Normalization | Authority, kind | Where |
+|---|---|---|---|---|---|---|
+| `id` (required) | string, min 1, max 200 | no | The producer's own key for the record. Unique within its entity in the bundle, and stable across bundles from the same producer. References in the bundle use it. |  | producer, configured | exchange |
+| `hid` | HID: UUIDv7, lower case | yes | The record's HID in hirdir, when the producer knows it. The preferred key across projects. A replacement of standalone hardware gives a device a new HID; see Device.replaces. | lower-case canonical UUID text | hirdir, configured | exchange, api, storage |
+| `origin` | object | no | The system that owns the record and its key there, when the producer passes on a copy. Left out: the producer owns it. Used to stop loops and to show what an integration depends on. |  | producer, derived | exchange, storage |
+| `external_ids` | list of SystemRef | no | Other systems' keys for the same record, such as vakr's device id held by hirdir's registration. Set only by a confirmed match, never by a guess. |  | producer, configured | exchange, api, storage |
+| `updated_at` | UTC time, RFC 3339, ending in Z | no | When the producer last changed the record. |  | producer, derived | exchange, api |
+| `record_status` | one of: `draft`, `active`, `retired` | no | The record's own state. draft: planned, not yet in service. retired: kept for history, out of service. Left out means active. |  | owner of the record, configured | exchange, api |
+| `name` (required) | string, min 1, max 200 | no | The network's name. Unique without regard to case. |  | hirdir, configured | exchange, api, storage |
+| `carrier` | string, max 200 | yes | The name of the carrier that runs the network. null for one that no single carrier runs, such as the Internet. |  | hirdir, configured | exchange, api, storage |
+| `carrier_hid` | HID: UUIDv7, lower case | yes | The carrier's vendor record in hirdir. |  | hirdir, configured | exchange, api, storage |
+
+## CircuitDevice
+
+Another device that a side of a circuit lands on, and its port.
+
+Owner when integrated: hirdir. Owner when alone: sunstone link end. Stage 3. Held inside CircuitEnd.
+
+| Field | Type and constraints | Null | Meaning | Normalization | Authority, kind | Where |
+|---|---|---|---|---|---|---|
+| `device_id` (required) | string | no | The device. |  | hirdir, configured | exchange |
+| `interface` | string, max 100 | yes | The port the circuit lands on, as typed (P-330). Compared by its name_key. |  | hirdir, configured | exchange, api, storage |
+| `interface_id` | string | yes | The interface record, when the producer has one (vakr). |  | vakr, derived | exchange |
+
 ## CircuitEnd
 
 One side of a circuit: the place it reaches and, where known, the device and port it lands on.
@@ -178,6 +227,8 @@ Owner when integrated: hirdir. Owner when alone: sunstone link end. Stage 3. Hel
 | `device_id` | string | yes | The device the side lands on. |  | hirdir, configured | exchange |
 | `interface` | string, max 100 | yes | The port the side lands on, as typed (P-330). Compared by its name_key. |  | hirdir, configured | exchange, api, storage |
 | `interface_id` | string | yes | The interface record, when the producer has one (vakr). |  | vakr, derived | exchange |
+| `other_devices` | list of CircuitDevice | no | The other devices the side lands on, beside device_id, as when two routers share a circuit. The order, and which device is in device_id, say nothing. |  | hirdir, configured | exchange, api |
+| `carrier_network_id` | string | yes | The carrier network the side ends in, in place of a site and location. hirdir gives one on the Z side only. |  | hirdir, configured | exchange |
 | `note` | string, max 500 | yes | Free text for a side with no place or device on record. |  | hirdir, configured | exchange |
 
 ## Circuit
@@ -205,7 +256,7 @@ Owner when integrated: hirdir. Owner when alone: the local operator (vakr annota
 | `down_mbps` | number >= 0, step 0.01; Mb/s | yes | The rate the circuit is limited to toward the A side. null: the port's speed. |  | hirdir, configured | exchange, api, storage |
 | `up_mbps` | number >= 0, step 0.01; Mb/s | yes | The rate the circuit is limited to away from the A side. null: the port's speed. |  | hirdir, configured | exchange, api, storage |
 | `a` (required) | object | no | The A side. |  | ,  |  |
-| `z` | object | yes | The Z side. null for a circuit that ends in a carrier network. |  | ,  |  |
+| `z` | object | yes | The Z side. null: nothing is on record for it. A circuit into a carrier network names it here, in carrier_network_id. |  | ,  |  |
 
 ## LinkEnd
 
@@ -304,7 +355,7 @@ Owner when integrated: producer. Owner when alone: producer. Stage 1.
 
 | Field | Type and constraints | Null | Meaning | Normalization | Authority, kind | Where |
 |---|---|---|---|---|---|---|
-| `entity` (required) | one of: `region`, `site`, `location`, `operator`, `device_group`, `device`, `interface`, `circuit`, `link` | no | The kind of record. |  | producer, derived | exchange |
+| `entity` (required) | one of: `region`, `site`, `location`, `operator`, `device_group`, `device`, `interface`, `carrier_network`, `circuit`, `link` | no | The kind of record. |  | producer, derived | exchange |
 | `id` (required) | string, min 1 | no | The producer's key of the retired record. |  | producer, derived | exchange |
 | `hid` | HID: UUIDv7, lower case | yes | The record's HID in hirdir, when the producer knows it. The preferred key across projects. A replacement of standalone hardware gives a device a new HID; see Device.replaces. | lower-case canonical UUID text | hirdir, configured | exchange, api, storage |
 | `retired_at` (required) | UTC time, RFC 3339, ending in Z | no | When the producer retired it or stopped sharing it. |  | producer, derived | exchange |
@@ -370,6 +421,9 @@ Find a project's field, then its canonical field and what changes. Status: see t
 | lldp-runner | `system.version` from sysDescr (version, not family) | `Device.os_family` | map with care: same word, other meaning | [Operating system family](crosswalk.md#device.platform_os) |
 | hirdir | `catalog_entries.function` (and `type`, `kind`); values from the editable lists `catalog_type` and `catalog_function`, one set for the whole installation | `Device.function` | map at the adapter (loses detail) | [Device function or role](crosswalk.md#device.role) |
 | sunstone | `devices[].role` (`wan-edge`, `core`, `distribution`, `access`; required) | `Device.function` | map at the adapter (loses detail) | [Device function or role](crosswalk.md#device.role) |
+| hirdir | `catalog_entries.kind` (fixed values), `catalog_entries.type` (the editable list `catalog_type`) | `Device.kind`, `Device.type` | send as is | [Model kind and type](crosswalk.md#device.kind_type) |
+| vakr | the model's `kind` and `type`, matched by collection policies (ADR-038) (planned) | `Device.kind`, `Device.type` | build it under the canonical name | [Model kind and type](crosswalk.md#device.kind_type) |
+| sunstone | `kind`, `type` (SI-04) (planned) | `Device.kind`, `Device.type` | build it under the canonical name | [Model kind and type](crosswalk.md#device.kind_type) |
 | hirdir | `expected_online`, `lifecycle_state`, `disposition` | `Device.admin_state` | map at the adapter (loses detail) | [Whether to watch the device](crosswalk.md#device.admin_state) |
 | vakr | `device.admin_state` (`enabled`, `maintenance`, `disabled`, `retired`) | `Device.admin_state` | map at the adapter (loses detail) | [Whether to watch the device](crosswalk.md#device.admin_state) |
 | sunstone | `devices[].priority: ignored` is the nearest | `Device.admin_state` | map at the adapter (loses detail) | [Whether to watch the device](crosswalk.md#device.admin_state) |
@@ -388,7 +442,10 @@ Find a project's field, then its canonical field and what changes. Status: see t
 | vakr | `groups` (untyped collections); `form` planned (ADR-038) | `DeviceGroup.name`, `DeviceGroup.type`, `DeviceGroup.managed_as`, `DeviceGroup.expected_members`, `Device.form`, `Device.group_id` | map with care: same word, other meaning | [Stack, cluster or group](crosswalk.md#device.group) |
 | sunstone | `groups[]` (SI-06) (planned) | `DeviceGroup.name`, `DeviceGroup.type`, `DeviceGroup.managed_as`, `DeviceGroup.expected_members`, `Device.form`, `Device.group_id` | build it under the canonical name | [Stack, cluster or group](crosswalk.md#device.group) |
 | karvi | CSV `groups` (labels) | `DeviceGroup.name`, `DeviceGroup.type`, `DeviceGroup.managed_as`, `DeviceGroup.expected_members`, `Device.form`, `Device.group_id` | map with care: same word, other meaning | [Stack, cluster or group](crosswalk.md#device.group) |
-| lldp-runner | `system.stack_members[]` (observed) | `DeviceGroup.name`, `DeviceGroup.type`, `DeviceGroup.managed_as`, `DeviceGroup.expected_members`, `Device.form`, `Device.group_id` | map with care: same word, other meaning | [Stack, cluster or group](crosswalk.md#device.group) |
+| hirdir | `device_group_members` {item, `role`, `position`}; the item's `serial_number` and model | `DeviceGroup.members`, `GroupMember.id`, `GroupMember.name`, `GroupMember.role`, `GroupMember.position`, `GroupMember.serial_number`, `GroupMember.pid` | send as is | [Units of a stack](crosswalk.md#device.group_members) |
+| vakr | members as seen, within the stack's device (ADR-038) (planned) | `DeviceGroup.members`, `GroupMember.id`, `GroupMember.name`, `GroupMember.role`, `GroupMember.position`, `GroupMember.serial_number`, `GroupMember.pid` | build it under the canonical name | [Units of a stack](crosswalk.md#device.group_members) |
+| sunstone | `groups[].members` (SI-06) (planned) | `DeviceGroup.members`, `GroupMember.id`, `GroupMember.name`, `GroupMember.role`, `GroupMember.position`, `GroupMember.serial_number`, `GroupMember.pid` | build it under the canonical name | [Units of a stack](crosswalk.md#device.group_members) |
+| lldp-runner | `system.stack_members[]` (observed) | `DeviceGroup.members`, `GroupMember.id`, `GroupMember.name`, `GroupMember.role`, `GroupMember.position`, `GroupMember.serial_number`, `GroupMember.pid` | send as is | [Units of a stack](crosswalk.md#device.group_members) |
 | hirdir | `tags`, `tag_links` | stays project-specific | none: stays the project's own | [Tags](crosswalk.md#device.tags) |
 | vakr | `device_tag`; interface tags with kind `operator` or `description` | stays project-specific | none: stays the project's own | [Tags](crosswalk.md#device.tags) |
 | sunstone | tag overrides and rules | stays project-specific | none: stays the project's own | [Tags](crosswalk.md#device.tags) |
@@ -466,9 +523,11 @@ Find a project's field, then its canonical field and what changes. Status: see t
 | hirdir | `port_mbps`, `down_mbps`, `up_mbps` (hundredths of Mb/s; API text "1000.00"; blank = port speed) | `Circuit.port_mbps`, `Circuit.down_mbps`, `Circuit.up_mbps` | map at the adapter (loses detail) | [Circuit rates](crosswalk.md#circuit.rates) |
 | vakr | `contracted_bps` (one value, bit/s; a reference line, never the denominator) | `Circuit.port_mbps`, `Circuit.down_mbps`, `Circuit.up_mbps` | map at the adapter (loses detail) | [Circuit rates](crosswalk.md#circuit.rates) |
 | sunstone | `links[].speed_mbps` (integer) | `Circuit.port_mbps`, `Circuit.down_mbps`, `Circuit.up_mbps` | map at the adapter (loses detail) | [Circuit rates](crosswalk.md#circuit.rates) |
-| hirdir | `a_location_hid`; `z_location_hid` or `z_group_hid` or `z_note`; `circuit_devices` {item, `side`} | `Circuit.a`, `Circuit.z`, `CircuitEnd.site_id`, `CircuitEnd.location_id`, `CircuitEnd.device_id`, `CircuitEnd.interface_id`, `CircuitEnd.note` | send as is | [Circuit ends](crosswalk.md#circuit.ends) |
-| vakr | `side` (ADR-037); today each end is an unrelated interface annotation (planned) | `Circuit.a`, `Circuit.z`, `CircuitEnd.site_id`, `CircuitEnd.location_id`, `CircuitEnd.device_id`, `CircuitEnd.interface_id`, `CircuitEnd.note` | build it under the canonical name | [Circuit ends](crosswalk.md#circuit.ends) |
-| sunstone | link ends `a` and `b` {`device`, `interface`} | `Circuit.a`, `Circuit.z`, `CircuitEnd.site_id`, `CircuitEnd.location_id`, `CircuitEnd.device_id`, `CircuitEnd.interface_id`, `CircuitEnd.note` | send as is | [Circuit ends](crosswalk.md#circuit.ends) |
+| hirdir | `a_location_hid`; `z_location_hid` or `z_group_hid` or `z_note`; `circuit_devices` {item or group, `side`}, any number on a side | `Circuit.a`, `Circuit.z`, `CircuitEnd.site_id`, `CircuitEnd.location_id`, `CircuitEnd.device_id`, `CircuitEnd.interface_id`, `CircuitEnd.note`, `CircuitEnd.other_devices`, `CircuitDevice.device_id`, `CircuitDevice.interface`, `CircuitDevice.interface_id` | send as is | [Circuit ends](crosswalk.md#circuit.ends) |
+| vakr | `side` (ADR-037); today each end is an unrelated interface annotation (planned) | `Circuit.a`, `Circuit.z`, `CircuitEnd.site_id`, `CircuitEnd.location_id`, `CircuitEnd.device_id`, `CircuitEnd.interface_id`, `CircuitEnd.note`, `CircuitEnd.other_devices`, `CircuitDevice.device_id`, `CircuitDevice.interface`, `CircuitDevice.interface_id` | build it under the canonical name | [Circuit ends](crosswalk.md#circuit.ends) |
+| sunstone | link ends `a` and `b` {`device`, `interface`} | `Circuit.a`, `Circuit.z`, `CircuitEnd.site_id`, `CircuitEnd.location_id`, `CircuitEnd.device_id`, `CircuitEnd.interface_id`, `CircuitEnd.note`, `CircuitEnd.other_devices`, `CircuitDevice.device_id`, `CircuitDevice.interface`, `CircuitDevice.interface_id` | send as is | [Circuit ends](crosswalk.md#circuit.ends) |
+| hirdir | `circuit_groups` of the kind `network` {`name`, `carrier_hid`}, named by `circuits.z_group_hid` | `CircuitEnd.carrier_network_id`, `CarrierNetwork.id`, `CarrierNetwork.name`, `CarrierNetwork.carrier`, `CarrierNetwork.carrier_hid` | map at the adapter | [Carrier network](crosswalk.md#circuit.network) |
+| sunstone | `transports[]` {`name`, `kind`, `provider`, `service`}, named by a link's end `{transport: NAME}` | `CircuitEnd.carrier_network_id`, `CarrierNetwork.id`, `CarrierNetwork.name`, `CarrierNetwork.carrier`, `CarrierNetwork.carrier_hid` | map at the adapter | [Carrier network](crosswalk.md#circuit.network) |
 | hirdir | `circuits.name` (required, not unique) | `Circuit.name` | send as is | [Circuit name](crosswalk.md#circuit.name) |
 | sunstone | `links[].id` = both ends as `device:interface`, sorted (changes on a rename) | `Link.id`, `Link.a`, `Link.b`, `LinkEnd.device_id`, `LinkEnd.interface`, `LinkEnd.interface_id` | a key: follow the identity rules (docs/DECISIONS.md, D-02) | [Link key](crosswalk.md#link.key) |
 | lldp-runner | relationship key (hash); one per observing end | `Link.id`, `Link.a`, `Link.b`, `LinkEnd.device_id`, `LinkEnd.interface`, `LinkEnd.interface_id` | a key: follow the identity rules (docs/DECISIONS.md, D-02) | [Link key](crosswalk.md#link.key) |

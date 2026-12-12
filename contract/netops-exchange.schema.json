@@ -31,6 +31,7 @@
     "device_groups": {"type": "array", "items": {"$ref": "#/$defs/DeviceGroup"}},
     "devices": {"type": "array", "items": {"$ref": "#/$defs/Device"}},
     "interfaces": {"type": "array", "items": {"$ref": "#/$defs/Interface"}},
+    "carrier_networks": {"type": "array", "items": {"$ref": "#/$defs/CarrierNetwork"}},
     "circuits": {"type": "array", "items": {"$ref": "#/$defs/Circuit"}},
     "links": {"type": "array", "items": {"$ref": "#/$defs/Link"}},
     "device_observations": {"type": "array", "items": {"$ref": "#/$defs/DeviceObservation"}},
@@ -260,7 +261,25 @@
         "name": {"type": "string", "minLength": 1, "maxLength": 200, "description": "The group's name. Unique without regard to case.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
         "type": {"enum": ["stack", "cluster", "controller_domain", "custom"], "description": "What kind of group it is.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
         "managed_as": {"enum": ["one", "members", "members_and_cluster", null], "description": "For a cluster: managed as one device, as its members, or both.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
-        "expected_members": {"type": ["integer", "null"], "minimum": 1, "description": "How many members the group should have.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]}
+        "expected_members": {"type": ["integer", "null"], "minimum": 1, "description": "How many members the group should have.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
+        "members": {"type": "array", "items": {"$ref": "#/$defs/GroupMember"}, "description": "The hardware that makes up a group that is one device: a stack, or a cluster managed as one. A member here is not a Device. Where a group's members are devices of their own, each one names the group in group_id instead.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]}
+      }
+    },
+    "GroupMember": {
+      "type": "object",
+      "description": "One unit inside a group that is one device, such as a switch in a stack: what is on record for it, never what a tool sees.",
+      "x-entity": {"group": "device", "layer": "shared", "stage": 3, "embedded_in": "DeviceGroup", "cardinality": "||--o{", "owner_integrated": "hirdir", "owner_alone": "not held"},
+      "required": ["id"],
+      "additionalProperties": false,
+      "patternProperties": {"^x_": {}},
+      "properties": {
+        "id": {"$ref": "#/$defs/RecordId"},
+        "hid": {"$ref": "#/$defs/RecordHid"},
+        "name": {"type": ["string", "null"], "maxLength": 200, "description": "The unit's own name, where it has one. A stack's member often has none.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
+        "role": {"enum": ["master", "active", "standby", "member", null], "description": "The role meant for the unit: master or member in a stack; active, standby or member in a cluster. Which unit is seen to be master is an observation, and is not here.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
+        "position": {"type": ["integer", "null"], "minimum": 0, "description": "The unit's number in the stack. Never a key: hirdir still holds older stacks where two units share one. On Cisco it is the first number of the unit's port names: Gi2/0/1 is on unit 2.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
+        "serial_number": {"type": ["string", "null"], "maxLength": 100, "description": "The unit's serial number on record.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"], "x-normalize": "trimmed; compared without case"},
+        "pid": {"type": ["string", "null"], "maxLength": 100, "description": "The maker's product ID for the unit's model. The units of one stack may differ.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"], "examples": ["C9300-48P"]}
       }
     },
     "ManagementAddress": {
@@ -312,6 +331,8 @@
         "pid": {"type": ["string", "null"], "maxLength": 100, "description": "The maker's product ID for the model.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"], "examples": ["C8300-1N1S-6T"]},
         "model_name": {"type": ["string", "null"], "maxLength": 200, "description": "The model's name for people.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
         "catalog_entry_hid": {"oneOf": [{"$ref": "#/$defs/Hid"}, {"type": "null"}], "description": "The model's catalog entry in hirdir.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api", "storage"]},
+        "kind": {"enum": ["hardware", "virtual_machine", "virtual_context", "container", "software", "service", null], "description": "What sort of thing the model is, from hirdir's catalog. A virtual_context is a virtual device inside a switch or firewall.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
+        "type": {"type": ["string", "null"], "maxLength": 100, "description": "The type of the model, from hirdir's editable catalog_type list (switch, router, firewall, wireless-controller...).", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
         "function": {"type": ["string", "null"], "maxLength": 100, "description": "What the device does, from hirdir's editable catalog_function list (core, aggregation, edge, access...). sunstone's role is worked out from it.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
         "os_family": {"type": ["string", "null"], "maxLength": 50, "description": "The operating system family, in karvi's built-in names, such as cisco_ios. karvi needs it to choose commands. No inventory holds it yet.", "x-owner": "undecided (D-10)", "x-source-kind": "configured", "x-placement": ["exchange"]},
         "admin_state": {"enum": ["enabled", "maintenance", "disabled", "retired"], "description": "Whether the device should be watched now. hirdir's intent maps to it by the table on its Integrations page.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api", "storage"]},
@@ -352,6 +373,37 @@
       },
       "description": "A carrier other than the primary one, with its own ID for the circuit."
     },
+    "CarrierNetwork": {
+      "type": "object",
+      "description": "A network that a carrier or someone else runs, and that circuits end in: the Internet, a private MPLS network, a metro Ethernet region or a cloud on-ramp. It has no place and no devices.",
+      "x-entity": {"group": "connection", "layer": "shared", "stage": 3, "owner_integrated": "hirdir", "owner_alone": "the local operator (sunstone transport)"},
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "patternProperties": {"^x_": {}},
+      "properties": {
+        "id": {"$ref": "#/$defs/RecordId"},
+        "hid": {"$ref": "#/$defs/RecordHid"},
+        "origin": {"$ref": "#/$defs/Origin"},
+        "external_ids": {"$ref": "#/$defs/ExternalIds"},
+        "updated_at": {"$ref": "#/$defs/UpdatedAt"},
+        "record_status": {"$ref": "#/$defs/RecordStatus"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 200, "description": "The network's name. Unique without regard to case.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api", "storage"], "examples": ["Example Carrier MPLS"]},
+        "carrier": {"type": ["string", "null"], "maxLength": 200, "description": "The name of the carrier that runs the network. null for one that no single carrier runs, such as the Internet.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api", "storage"], "examples": ["Example Carrier"]},
+        "carrier_hid": {"oneOf": [{"$ref": "#/$defs/Hid"}, {"type": "null"}], "description": "The carrier's vendor record in hirdir.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api", "storage"]}
+      }
+    },
+    "CircuitDevice": {
+      "type": "object",
+      "description": "Another device that a side of a circuit lands on, and its port.",
+      "x-entity": {"group": "connection", "layer": "shared", "stage": 3, "embedded_in": "CircuitEnd", "cardinality": "||--o{", "owner_integrated": "hirdir", "owner_alone": "sunstone link end"},
+      "required": ["device_id"],
+      "additionalProperties": false,
+      "properties": {
+        "device_id": {"type": "string", "description": "The device.", "x-ref": {"entity": "Device", "cardinality": "}o--||", "label": "is"}, "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange"]},
+        "interface": {"type": ["string", "null"], "maxLength": 100, "description": "The port the circuit lands on, as typed (P-330). Compared by its name_key.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api", "storage"]},
+        "interface_id": {"type": ["string", "null"], "description": "The interface record, when the producer has one (vakr).", "x-ref": {"entity": "Interface", "cardinality": "|o--o|", "label": "is port"}, "x-owner": "vakr", "x-source-kind": "derived", "x-placement": ["exchange"]}
+      }
+    },
     "CircuitEnd": {
       "type": "object",
       "additionalProperties": false,
@@ -363,6 +415,8 @@
         "device_id": {"type": ["string", "null"], "description": "The device the side lands on.", "x-ref": {"entity": "Device", "cardinality": "}o--o|", "label": "lands on"}, "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange"]},
         "interface": {"type": ["string", "null"], "maxLength": 100, "description": "The port the side lands on, as typed (P-330). Compared by its name_key.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api", "storage"]},
         "interface_id": {"type": ["string", "null"], "description": "The interface record, when the producer has one (vakr).", "x-ref": {"entity": "Interface", "cardinality": "|o--o|", "label": "is port"}, "x-owner": "vakr", "x-source-kind": "derived", "x-placement": ["exchange"]},
+        "other_devices": {"type": "array", "items": {"$ref": "#/$defs/CircuitDevice"}, "description": "The other devices the side lands on, beside device_id, as when two routers share a circuit. The order, and which device is in device_id, say nothing.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api"]},
+        "carrier_network_id": {"type": ["string", "null"], "description": "The carrier network the side ends in, in place of a site and location. hirdir gives one on the Z side only.", "x-ref": {"entity": "CarrierNetwork", "cardinality": "}o--o|", "label": "ends in"}, "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange"]},
         "note": {"type": ["string", "null"], "maxLength": 500, "description": "Free text for a side with no place or device on record.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange"]}
       }
     },
@@ -391,7 +445,7 @@
         "down_mbps": {"oneOf": [{"$ref": "#/$defs/Mbps"}, {"type": "null"}], "description": "The rate the circuit is limited to toward the A side. null: the port's speed.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api", "storage"]},
         "up_mbps": {"oneOf": [{"$ref": "#/$defs/Mbps"}, {"type": "null"}], "description": "The rate the circuit is limited to away from the A side. null: the port's speed.", "x-owner": "hirdir", "x-source-kind": "configured", "x-placement": ["exchange", "api", "storage"]},
         "a": {"$ref": "#/$defs/CircuitEnd", "description": "The A side."},
-        "z": {"oneOf": [{"$ref": "#/$defs/CircuitEnd"}, {"type": "null"}], "description": "The Z side. null for a circuit that ends in a carrier network."}
+        "z": {"oneOf": [{"$ref": "#/$defs/CircuitEnd"}, {"type": "null"}], "description": "The Z side. null: nothing is on record for it. A circuit into a carrier network names it here, in carrier_network_id."}
       }
     },
     "LinkEnd": {
@@ -516,7 +570,7 @@
       "required": ["entity", "id", "retired_at"],
       "additionalProperties": false,
       "properties": {
-        "entity": {"enum": ["region", "site", "location", "operator", "device_group", "device", "interface", "circuit", "link"], "description": "The kind of record.", "x-owner": "producer", "x-source-kind": "derived", "x-placement": ["exchange"]},
+        "entity": {"enum": ["region", "site", "location", "operator", "device_group", "device", "interface", "carrier_network", "circuit", "link"], "description": "The kind of record.", "x-owner": "producer", "x-source-kind": "derived", "x-placement": ["exchange"]},
         "id": {"type": "string", "minLength": 1, "description": "The producer's key of the retired record.", "x-owner": "producer", "x-source-kind": "derived", "x-placement": ["exchange"]},
         "hid": {"$ref": "#/$defs/RecordHid"},
         "retired_at": {"$ref": "#/$defs/Timestamp", "description": "When the producer retired it or stopped sharing it.", "x-owner": "producer", "x-source-kind": "derived", "x-placement": ["exchange"]},
