@@ -6,7 +6,8 @@ project.
 
 ## Next
 
-- [ ] Settle sunstone's link ids (D-12), before its SI-01.
+- [ ] `contract.py diff` calls a new optional list at the top of a bundle a breaking change,
+      where the rule says a minor step. Fix it before 1.0.0 is accepted.
 
 ## Not done yet
 
@@ -33,6 +34,7 @@ project.
 - [x] The contract's first draft, its examples, the interface-name vectors, the checker,
       the dictionary, the crosswalk and the diagram (the data-sharing review, 2026-12-11).
 - [x] This repository published on GitHub (2026-12-12).
+- [x] sunstone's link ids settled (D-12): each end's device key and port.
 - [x] What sunstone's topology needs (D-16): carrier networks, several devices on a side of a
       circuit, a model's kind and type, and the units of a stack.
 - [x] The decisions of 2026-12-12 carried into hirdir (its Integrations page, P-346, and
