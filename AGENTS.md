@@ -37,7 +37,8 @@ of a released version.
 ## Rules
 
 - **Change the schema, not the generated files.** Then run `make docs` and `make check`.
-- **Versions.** Until 1.0.0 is accepted (D-15), the contract is a draft. After that: an
+- **Versions.** Until 1.0.x is accepted (D-15), the contract is a draft. The draft steps its
+  version too, as the diff asks (the Architect, 2026-12-16: 1.0.1). After acceptance: an
   optional field or a new enum value is a minor step; a removal, a rename, a new required
   field or a narrower rule is a major step, with a new `$id`. A change of wording is a
   patch step, and the diff marks it `semantic`: the Architect reviews whether the meaning

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-The first draft of contract 1.0.0.
+The first draft of contract 1.0.
 
 - The bundle: regions, sites, locations, operators, devices, device groups, interfaces,
   circuits, links, observations and tombstones, with keys, owners, units and rules.
@@ -14,5 +14,7 @@ The first draft of contract 1.0.0.
 - The interface-name rule, with test vectors (D-08).
 - A rate has at most two decimals, checked by the checker as the number is written (D-18).
   `multipleOf` in the schema refused one valid rate in nine, such as 4.35.
+- A circuit's rates have no side (D-19, version 1.0.1). `down_mbps` is what the interface at
+  each end receives, and `up_mbps` what it sends. A blank rate is the port's speed.
 - Examples that must pass and examples that must fail.
 - The checker, the generated dictionary, crosswalk and diagram, and the change rule.

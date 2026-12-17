@@ -19,6 +19,9 @@ contract = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(contract)
 
 BASE = contract.load(contract.SCHEMA)
+_MAJOR, _MINOR, _PATCH = (int(n) for n in BASE["x-version"].split("."))
+# A patch step and a minor step from the current version, so that a version step breaks no test.
+PATCH, MINOR = f"{_MAJOR}.{_MINOR}.{_PATCH + 1}", f"{_MAJOR}.{_MINOR + 1}.0"
 
 
 def run_diff(tmp_path: Path, new: dict) -> int:
@@ -38,9 +41,9 @@ def test_an_optional_field_is_a_minor_step(tmp_path: Path) -> None:
     """Adding an optional field passes with a minor step, and not with a patch."""
     new = copy.deepcopy(BASE)
     new["$defs"]["Interface"]["properties"]["lag_id"] = {"type": ["string", "null"], "description": "x"}
-    new["x-version"] = "1.1.0"
+    new["x-version"] = MINOR
     assert run_diff(tmp_path, new) == 0
-    new["x-version"] = "1.0.1"
+    new["x-version"] = PATCH
     assert run_diff(tmp_path, new) == 1
 
 
@@ -48,9 +51,9 @@ def test_a_new_optional_list_in_the_bundle_is_a_minor_step(tmp_path: Path) -> No
     """A new list at the top of a bundle passes with a minor step, and not with a patch."""
     new = copy.deepcopy(BASE)
     new["properties"]["racks"] = {"type": "array", "items": {"$ref": "#/$defs/Location"}}
-    new["x-version"] = "1.1.0"
+    new["x-version"] = MINOR
     assert run_diff(tmp_path, new) == 0
-    new["x-version"] = "1.0.1"
+    new["x-version"] = PATCH
     assert run_diff(tmp_path, new) == 1
 
 
@@ -64,7 +67,7 @@ def test_a_narrower_bundle_needs_a_major_step(tmp_path: Path, change: str) -> No
         new["properties"]["links"] = {"type": "object"}
     else:
         new["required"].append("links")
-    new["x-version"] = "1.1.0"
+    new["x-version"] = MINOR
     assert run_diff(tmp_path, new) == 1
     new["x-version"], new["$id"] = "2.0.0", "netops/exchange/2"
     assert run_diff(tmp_path, new) == 0
@@ -75,7 +78,7 @@ def test_a_rename_needs_a_major_step(tmp_path: Path) -> None:
     new = copy.deepcopy(BASE)
     site = new["$defs"]["Site"]["properties"]
     site["timezone"] = site.pop("time_zone")
-    new["x-version"] = "1.1.0"
+    new["x-version"] = MINOR
     assert run_diff(tmp_path, new) == 1
     new["x-version"], new["$id"] = "2.0.0", "netops/exchange/2"
     assert run_diff(tmp_path, new) == 0
@@ -84,9 +87,9 @@ def test_a_rename_needs_a_major_step(tmp_path: Path) -> None:
 def test_a_change_of_meaning_needs_a_step(tmp_path: Path) -> None:
     """A reworded description is refused until the version moves."""
     new = copy.deepcopy(BASE)
-    new["$defs"]["Circuit"]["properties"]["down_mbps"]["description"] = "The rate toward the Z side."
+    new["$defs"]["Circuit"]["properties"]["down_mbps"]["description"] = "A rate, worded another way."
     assert run_diff(tmp_path, new) == 1
-    new["x-version"] = "1.0.1"
+    new["x-version"] = PATCH
     assert run_diff(tmp_path, new) == 0
 
 
@@ -99,7 +102,7 @@ def test_a_change_of_a_shared_meaning_needs_a_step(tmp_path: Path, change: str) 
     else:
         new["x-rules"]["missing"] = "A field left out is zero."
     assert run_diff(tmp_path, new) == 1
-    new["x-version"] = "1.0.1"
+    new["x-version"] = PATCH
     assert run_diff(tmp_path, new) == 0
 
 
@@ -107,16 +110,16 @@ def test_a_new_value_of_a_shared_list_is_a_minor_step(tmp_path: Path) -> None:
     """A value added to a shared type's list passes with a minor step, and not with a patch."""
     new = copy.deepcopy(BASE)
     new["$defs"]["RecordStatus"]["enum"].append("archived")
-    new["x-version"] = "1.1.0"
+    new["x-version"] = MINOR
     assert run_diff(tmp_path, new) == 0
-    new["x-version"] = "1.0.1"
+    new["x-version"] = PATCH
     assert run_diff(tmp_path, new) == 1
 
 
 def test_a_version_step_alone_is_no_change(tmp_path: Path) -> None:
     """The version and its status are not themselves a change of the contract."""
     new = copy.deepcopy(BASE)
-    new["x-version"], new["x-status"] = "1.0.1", "accepted"
+    new["x-version"], new["x-status"] = PATCH, "accepted"
     assert contract.changes(BASE, new) == []
 
 

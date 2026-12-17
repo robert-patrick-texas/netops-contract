@@ -6,7 +6,7 @@ project.
 
 ## Next
 
-- [ ] Accept contract 1.0.0 (D-15), when hirdir's exporter and vakr's importer both pass the
+- [ ] Accept contract 1.0.x (D-15), when hirdir's exporter and vakr's importer both pass the
       shared examples.
 
 ## Not done yet
