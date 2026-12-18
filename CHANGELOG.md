@@ -16,5 +16,8 @@ The first draft of contract 1.0.
   `multipleOf` in the schema refused one valid rate in nine, such as 4.35.
 - A circuit's rates have no side (D-19, version 1.0.1). `down_mbps` is what the interface at
   each end receives, and `up_mbps` what it sends. A blank rate is the port's speed.
+- A device's `admin_state` may be `ping`: ICMP goes on, and SNMP polling stops. A device
+  observation may carry `own_admin_state`, the state that the observing tool holds for the
+  device, with five values, so that hirdir can show vakr's state (D-20, version 1.1.0).
 - Examples that must pass and examples that must fail.
 - The checker, the generated dictionary, crosswalk and diagram, and the change rule.
