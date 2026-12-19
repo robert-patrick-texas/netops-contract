@@ -11,12 +11,6 @@ project.
 
 ## Not done yet
 
-- [ ] **hirdir writes a bundle** (with 0.9.20): `hirdir export --format netops`, and one for
-      each audience. It needs the interface of a circuit's device (P-330), the handover
-      of a registration on a replacement (P-332), a site's time zone (P-339) and the box
-      (P-341). Its output passes `validate --strict` in hirdir's checks.
-- [ ] **vakr reads it** (ADR-037, part 2, after hirdir 0.9.20): the pull, the first match, and
-      the report back.
 - [ ] **vakr writes interfaces and observations**, through its integration reader (API-003).
 - [ ] **sunstone reads bundles**: places, devices and circuits from hirdir (SI-09), and
       interface state from vakr (SI-08), with ports matched by `name_key`.
@@ -43,3 +37,7 @@ project.
       SI-05, SI-08 and SI-09).
 - [x] The changes the decisions of 2026-12-12 ask for: registrations and an audience, the
       capacity of each direction, and the `deleted` reason on a tombstone.
+- [x] **hirdir writes a bundle** (0.9.20): `hirdir export --format netops`, and one for
+      each audience. Its output passes `validate --strict` in hirdir's checks.
+- [x] **vakr reads it** (ADR-037, part 2, vakr 0.9.0): the pull, the first match, and the
+      report back.
