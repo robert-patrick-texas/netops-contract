@@ -162,3 +162,17 @@ def test_a_rate_of_three_decimals_is_refused(rate: float) -> None:
     """In any record, at any depth, with the path of the field."""
     errors = contract.validate(with_rate(rate), strict=True)[0]
     assert errors == [f"rate: .circuits[0].down_mbps = {rate} has more than two decimals"]
+
+
+def test_a_crosswalk_row_with_no_tag_has_no_empty_label(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A row with no tag starts its mapping with the text, not an empty bold label."""
+    data = contract.load(contract.CROSSWALK)
+    data["rows"] = [{**data["rows"][0], "tags": []}]
+    path = tmp_path / "crosswalk.json"
+    path.write_text(json.dumps(data))
+    monkeypatch.setattr(contract, "CROSSWALK", path)
+    page = contract.gen_crosswalk(BASE)
+    assert "**.**" not in page
+    assert f"| {data['rows'][0]['mapping']} |" in page

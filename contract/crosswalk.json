@@ -622,7 +622,6 @@
     "vakr@3ab69ab:src/vakr/adapters/sqlite/metadata/sql/0016_state_layers.sql:34",
     "hirdir@7c991299:src/hirdir/db/models.py:544-545",
     "hirdir@7c991299:src/hirdir/io/bundle.py:174-181",
-    "hirdir@7c991299:docs/integrations.md:355-362",
     "sunstone@c916495:docs/DECISIONS.md:327-328",
     "hirdir@7c991299:docs/decisions.md:600"
    ]
@@ -642,9 +641,7 @@
     "I"
    ],
    "mapping": "vakr's names. Decided 2026-12-17 (D-20): a person in vakr sets the device's state, whatever its source, and vakr reports it, so hirdir shows all five. It never changes hirdir's record. hirdir 0.9.26 and earlier refuse a report file with a column they don't know, and 0.9.27 takes it. So vakr sends it only when hirdir's bundle says 1.1.0 or later.",
-   "tags": [
-    "gap"
-   ],
+   "tags": [],
    "evidence": [
     "vakr@3ab69ab:src/vakr/adapters/sqlite/metadata/sql/0016_state_layers.sql:32",
     "vakr@3ab69ab:src/vakr/inventory/source/report.py:40-42",

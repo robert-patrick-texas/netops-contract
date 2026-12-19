@@ -975,11 +975,12 @@ def gen_crosswalk(schema: Json) -> str:
     ]
     for row in data["rows"]:
         canon = "<br>".join(f"`{c}`" for c in row["canonical"]) or "stays project-specific"
+        tags = f"**{', '.join(row['tags'])}.** " if row["tags"] else ""
         out.append(
             f'| <a id="{row["id"]}"></a>{row["concept"]} | '
             + " | ".join(cell(row.get(p)) for p in PROJECTS[:3])
             + f" | {canon} | {canon_type(schema, row)} | "
-            f"**{', '.join(row['tags'])}.** {row['mapping']} | {'; '.join(row['evidence'])} |"
+            f"{tags}{row['mapping']} | {'; '.join(row['evidence'])} |"
         )
     out += [
         "",
