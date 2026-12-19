@@ -5,6 +5,7 @@ erDiagram
   Site }o--o| Region : "is in"
   Location }o--|| Site : "is part of"
   Location }o--o| Location : "sits in"
+  CatalogEntry }o--|| Vendor : "is made by"
   DeviceGroup ||--o{ GroupMember : "has"
   Device }o--o| Site : "is at"
   Device }o--o| Location : "is in"
@@ -27,7 +28,6 @@ erDiagram
   DeviceObservation }o--|| Device : "is about"
   InterfaceObservation }o--|| Interface : "is about"
   NeighborObservation }o--|| Device : "reported by"
-  hirdir_CatalogEntry |o--o{ Device : "catalog_entry_hid"
   hirdir_Registration }o--|| Device : "external_ids"
   vakr_InterfaceAnnotation |o--|| Interface : "interface id"
   sunstone_SavedState }o--o| Device : "hid, else name"
@@ -54,6 +54,15 @@ erDiagram
   Operator {
     string id PK
     uuid hid UK
+  }
+  Vendor {
+    string id PK
+    uuid hid UK
+  }
+  CatalogEntry {
+    string id PK
+    uuid hid UK
+    string vendor_id FK
   }
   DeviceGroup {
     string id PK
@@ -113,9 +122,6 @@ erDiagram
   NeighborObservation {
     string device_id FK
   }
-  hirdir_CatalogEntry {
-    string project "hirdir only"
-  }
   hirdir_Registration {
     string project "hirdir only"
   }
@@ -134,7 +140,7 @@ erDiagram
   classDef observation fill:#f1f5f9,stroke:#475569,color:#0f172a,stroke-dasharray:4 3
   classDef ext fill:#fef3c7,stroke:#92400e,color:#3b1d02,stroke-dasharray:6 3
   class Region,Site,Location,Operator place
-  class DeviceGroup,GroupMember,Device,Interface device
+  class Vendor,CatalogEntry,DeviceGroup,GroupMember,Device,Interface device
   class CarrierNetwork,CircuitDevice,CircuitEnd,Circuit,LinkEnd,Link connection
   class DeviceObservation,InterfaceObservation,NeighborObservation observation
-  class hirdir_CatalogEntry,hirdir_Registration,vakr_InterfaceAnnotation,sunstone_SavedState,karvi_InventoryRow ext
+  class hirdir_Registration,vakr_InterfaceAnnotation,sunstone_SavedState,karvi_InventoryRow ext

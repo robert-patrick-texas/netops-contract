@@ -19,5 +19,9 @@ The first draft of contract 1.0.
 - A device's `admin_state` may be `ping`: ICMP goes on, and SNMP polling stops. A device
   observation may carry `own_admin_state`, the state that the observing tool holds for the
   device, with five values, so that hirdir can show vakr's state (D-20, version 1.1.0).
+- hirdir's catalog may come in a bundle: `vendors`, with their aliases and enterprise numbers,
+  and `catalog_entries`, with the other spellings of each PID and its SNMP identifiers, so
+  that a tool recognizes a model (D-21, version 1.2.0). The checker holds the catalog's rules,
+  with five examples that must fail. A reader that takes no catalog passes it over.
 - Examples that must pass and examples that must fail.
 - The checker, the generated dictionary, crosswalk and diagram, and the change rule.

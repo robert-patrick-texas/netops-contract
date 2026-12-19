@@ -23,8 +23,8 @@ project.
 - [ ] **The interface-name table checked** against walks of real devices that have `Hu`,
       `Twe`, `Fo` and `Et` ports (D-08).
 - [ ] **lldp-runner writes neighbor observations** for sunstone's discovery.
-- [ ] **The catalog**: in a bundle, or from hirdir's API (D-17), with vakr's ADR-038. What a
-      tool sees of a stack's units comes with it.
+- [ ] **hirdir writes the catalog** in its bundle (D-21), and vakr reads it in its ADR-038
+      phase 1b.
 - [ ] **karvi's inventory from a bundle**, as CSV, once D-10 is decided.
 - [ ] **Change bundles** from hirdir's audit trail (D-11).
 
