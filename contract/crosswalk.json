@@ -2,7 +2,7 @@
  "about": "One row per concept that two or more projects use or would exchange. The state at the reviewed commits; a project updates its cells when it changes a field. Paths under lab-evidence/ are in the data-sharing review of 2026-12-11, which is kept outside this repository. Cells are [field path, status]. Status: I implemented (test or lab), T implemented, untested, D documented only, P planned, V derived, U unverified. A missing cell is absent. canonical names fields of contract/netops-exchange.schema.json as Entity.field; an empty list means the concept stays project-specific. Tags: alias, homonym, lossy, unit, identity, constraint, gap, local.",
  "reviewed": {
   "hirdir": "release-0.9.20 @ 8445eec; device states, the state a tool holds, rates with no side, and what 0.9.20 built: v0.9.27 @ 7c991299; the catalog in the bundle: v0.9.28 @ 53c7cfe8",
-  "vakr": "main @ e72b2de; places, names, circuits and what comes from hirdir: hirdir-inventory @ 0734789; circuit rates with no side: main @ 6d4f9b2; device states and its own state in the report: main @ 3ab69ab; observed hardware, hirdir's declared hardware and sysName at the first match: main @ 784ece4; the copy of the catalog, planned in ADR-038 and not yet on main: main @ 8134f23",
+  "vakr": "main @ e72b2de; places, names, circuits and what comes from hirdir: hirdir-inventory @ 0734789; circuit rates with no side: main @ 6d4f9b2; device states and its own state in the report: main @ 3ab69ab; observed hardware, hirdir's declared hardware and sysName at the first match: main @ 784ece4; the copy of the catalog and the model recognized from it (ADR-038 phase 1b): main @ caf9f2e",
   "sunstone": "main @ 1e437de; hirdir's HID as the key and the reader of the bundle (SI-01, SI-09), with the field names of SI-02 and SI-03: main @ fc17631",
   "karvi": "main @ 5b7a1c6",
   "lldp-runner": "main @ 7f74a82"
@@ -465,7 +465,7 @@
     "I"
    ],
    "vakr": [
-    "the declared vendor, PID, model name and catalog entry, read-only from hirdir's bundle; the observed PID from ENTITY-MIB, sent to hirdir as observed_pid (ADR-038 phase 1a). The catalog's copy comes in phase 1b",
+    "the declared vendor, PID, model name and catalog entry, read-only from hirdir's bundle; the observed PID from ENTITY-MIB, sent to hirdir as observed_pid (ADR-038 phase 1a). The model recognized from the catalog's copy, with a difference from hirdir's catalog entry marked (ADR-038 phase 1b)",
     "I"
    ],
    "sunstone": [
@@ -486,7 +486,8 @@
     "lab-evidence/sunstone/02b-device-exa-before.json",
     "sunstone@1e437de:docs/DECISIONS.md:178-189",
     "vakr@784ece4:src/vakr/adapters/sqlite/metadata/sql/0018_observed_hardware.sql:19-22",
-    "vakr@784ece4:src/vakr/inventory/source/report_hardware.py:75-76"
+    "vakr@784ece4:src/vakr/inventory/source/report_hardware.py:75-76",
+    "vakr@caf9f2e:tests/unit/query/test_query_hardware_model.py:96-119"
    ]
   },
   {
@@ -595,8 +596,8 @@
     "I"
    ],
    "vakr": [
-    "a copy in `metadata.db`, replaced from each bundle that holds a catalog, and the model recognized from it (ADR-038 phase 1b, not yet on vakr's main). A hand-written `/etc/vakr/catalog.toml`, for a vakr without hirdir, is proposed in ADR-038 and not built",
-    "P"
+    "a copy in `metadata.db` (`catalog_vendor`, `catalog_entry`, metadata migration 0019), replaced from each bundle that holds a catalog, and the model recognized from it by PID, then a PID alias, then `sysObjectID`, never by a guess (ADR-038 phase 1b). A hand-written `/etc/vakr/catalog.toml`, for a vakr without hirdir, is proposed in ADR-038 and not built",
+    "I"
    ],
    "sunstone": [
     "`kind`, `type` from the catalog (SI-04); until then its import passes the bundle's catalog over",
@@ -615,8 +616,14 @@
     "hirdir@53c7cfe8:tests/acceptance/test_integration_scenarios.py:1560-1643",
     "hirdir@53c7cfe8:docs/decisions.md:602",
     "hirdir@53c7cfe8:docs/integrations.md:196-212",
-    "vakr@8134f23:docs/adr/ADR-038-observed-hardware-and-object-sets.md:116-123",
-    "sunstone@fc17631:docs/DECISIONS.md:400-404"
+    "sunstone@fc17631:docs/DECISIONS.md:400-404",
+    "vakr@caf9f2e:src/vakr/adapters/sqlite/metadata/sql/0019_model_catalog.sql:14",
+    "vakr@caf9f2e:src/vakr/adapters/sqlite/metadata/sql/0019_model_catalog.sql:23",
+    "vakr@caf9f2e:src/vakr/inventory/source/catalog.py:110-143",
+    "vakr@caf9f2e:src/vakr/inventory/source/catalog.py:146-170",
+    "vakr@caf9f2e:src/vakr/domain/model_catalog.py:155-183",
+    "vakr@caf9f2e:tests/unit/inventory/test_source_catalog.py:198-218",
+    "vakr@caf9f2e:tests/unit/domain/test_model_catalog.py:33-83"
    ]
   },
   {
