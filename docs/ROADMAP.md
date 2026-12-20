@@ -17,8 +17,6 @@ project.
 - [ ] **The interface-name table checked** against walks of real devices that have `Hu`,
       `Twe`, `Fo` and `Et` ports (D-08).
 - [ ] **lldp-runner writes neighbor observations** for sunstone's discovery.
-- [ ] **hirdir writes the catalog** in its bundle (D-21), and vakr reads it in its ADR-038
-      phase 1b.
 - [ ] **hirdir writes each model's OS family** in its catalog and on each device (D-10,
       contract 1.3.0).
 - [ ] **karvi's inventory from a bundle**, as CSV, once hirdir writes the OS family (D-10).
@@ -43,3 +41,5 @@ project.
       each audience. Its output passes `validate --strict` in hirdir's checks.
 - [x] **vakr reads it** (ADR-037, part 2, vakr 0.9.0): the pull, the first match, and the
       report back.
+- [x] **hirdir writes the catalog** in every bundle (D-21, hirdir 0.9.28), and vakr reads it
+      (ADR-038 phase 1b, vakr 0.14.0).
