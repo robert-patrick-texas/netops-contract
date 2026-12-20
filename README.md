@@ -48,6 +48,15 @@ them. Another reads it. Neither needs the other to be running.
    interface-name code against the vectors in `contract/interface-names.json`.
 4. As a reader, ignore fields you don't know.
 
+## A device list for other tools
+
+`uv run contract/netops/tools/contract.py devices bundle.json > devices.csv` writes one CSV
+row for each device that a tool can connect to: `id`, `hid`, `name`, `fqdn`,
+`management_address`, `network`, `site`, `os_family`, `vendor`, `pid`, `model_name` and
+`admin_state`. It leaves out a device that is a draft or retired, removed from the bundle's
+audience, or without a management address, and names each one on stderr. A tool that reads
+a list of devices, such as karvi's inventory, then needs no reader of its own.
+
 ## Read more
 
 - [Dictionary](docs/dictionary.md): every shared field, and a lookup of each project's

@@ -176,3 +176,70 @@ def test_a_crosswalk_row_with_no_tag_has_no_empty_label(
     page = contract.gen_crosswalk(BASE)
     assert "**.**" not in page
     assert f"| {data['rows'][0]['mapping']} |" in page
+
+
+EXAMPLE_13 = contract.EXAMPLES / "valid" / "13-hirdir-os-family.json"
+
+
+def column(rows: list[list[str]], name: str) -> list[str]:
+    """Return one column of the device list's rows."""
+    return [row[contract.DEVICE_COLUMNS.index(name)] for row in rows]
+
+
+def test_the_device_list_holds_each_device_a_tool_can_reach() -> None:
+    """Two switches with their address, site and OS family; the device with no address is named."""
+    rows, left = contract.device_rows(contract.load(EXAMPLE_13))
+    assert column(rows, "name") == ["exa-sw-01", "exa-sw-02"]
+    assert column(rows, "management_address") == ["192.0.2.30", "192.0.2.31"]
+    assert column(rows, "site") == ["exa", "exa"]
+    assert column(rows, "os_family") == ["cisco_ios", "juniper_junos"]
+    assert left == ["exa-pdu-01 (0193a8e2-6c1f-7a10-8b2c-3d4e5f001032): no management address"]
+
+
+def test_the_os_family_comes_from_the_catalog_entry() -> None:
+    """A device that gives no OS family takes its model's (D-10)."""
+    bundle = contract.load(EXAMPLE_13)
+    del bundle["devices"][0]["os_family"]
+    assert column(contract.device_rows(bundle)[0], "os_family")[0] == "cisco_ios"
+
+
+def test_the_primary_address_goes_first() -> None:
+    """The primary address, wherever it is listed; with none primary, the first."""
+    bundle = contract.load(EXAMPLE_13)
+    bundle["devices"][0]["management_addresses"] = [
+        {"address": "2001:db8::30", "primary": False},
+        {"address": "192.0.2.30", "primary": True},
+    ]
+    assert column(contract.device_rows(bundle)[0], "management_address")[0] == "192.0.2.30"
+    bundle["devices"][0]["management_addresses"][1]["primary"] = False
+    assert column(contract.device_rows(bundle)[0], "management_address")[0] == "2001:db8::30"
+
+
+def test_a_retired_or_removed_device_is_left_out() -> None:
+    """A tool passes over a device that is retired, or that a person removed from it."""
+    bundle = contract.load(EXAMPLE_13)
+    bundle["audience"] = "karvi"
+    bundle["devices"][0]["record_status"] = "retired"
+    bundle["devices"][1]["registrations"] = [{"system": "karvi", "status": "removed"}]
+    rows, left = contract.device_rows(bundle)
+    assert rows == []
+    assert [line.split(": ")[1] for line in left] == [
+        "no management address",
+        "retired",
+        "removed from karvi",
+    ]
+
+
+def test_the_device_list_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """The command writes CSV under a header and names what it leaves out; a bad bundle gives no list."""
+    assert contract.cmd_devices(argparse.Namespace(bundle=str(EXAMPLE_13))) == 0
+    out, err = capsys.readouterr()
+    assert out.splitlines()[0] == ",".join(contract.DEVICE_COLUMNS)
+    assert len(out.splitlines()) == 3
+    assert err.startswith("left out: exa-pdu-01 ")
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"contract": "netops/exchange/1"}))
+    assert contract.cmd_devices(argparse.Namespace(bundle=str(bad))) == 1
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err.startswith("error: ")

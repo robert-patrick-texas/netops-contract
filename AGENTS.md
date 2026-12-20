@@ -3,8 +3,8 @@
 The shared format that hirdir, vakr, sunstone, karvi and lldp-runner exchange network
 operations records in: places, devices, interfaces, circuits, links and observations. Each
 project keeps its own storage and runs alone; this repository holds only the format, its
-examples and its checker. No project's code imports anything from here: each keeps a copy
-of a released version.
+examples, its checker, and a command that turns a bundle into a list of devices (D-24). No
+project's code imports anything from here: each keeps a copy of a released version.
 
 ## Where things are
 
@@ -20,8 +20,8 @@ of a released version.
 - `docs/dictionary.md`, `docs/crosswalk.md`, `docs/diagram/er.mmd`: **generated**. Never
   edit them. `docs/diagram/er.svg` is rendered from the source beside it.
 - `docs/DECISIONS.md`: what was decided and why. `docs/ROADMAP.md`: what is next.
-- `tools/contract.py`: the checker and the generators. It carries its own dependencies, so
-  a copy runs in any project with `uv run`.
+- `tools/contract.py`: the checker, the generators and the device list. It carries its own
+  dependencies, so a copy runs in any project with `uv run`.
 
 ## Commands
 
@@ -33,6 +33,8 @@ of a released version.
   `{"args": ["--no-sandbox"]}`.
 - `uv run tools/contract.py diff OLD NEW`: the size of a change, and whether the version
   step covers it.
+- `uv run tools/contract.py devices BUNDLE`: the bundle's devices as CSV, one row for each
+  device that a tool can connect to (D-24).
 
 ## Rules
 

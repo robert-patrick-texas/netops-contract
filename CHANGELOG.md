@@ -25,5 +25,7 @@ The first draft of contract 1.0.
   with five examples that must fail. A reader that takes no catalog passes it over.
 - A catalog entry may give its model's operating system family, `os_family`, in karvi's
   built-in names. A device carries its model's family. hirdir owns both (D-10, version 1.3.0).
+- `contract.py devices` writes a bundle's devices as CSV, one row for each device that a tool
+  can connect to, and names each device it leaves out (D-24).
 - Examples that must pass and examples that must fail.
 - The checker, the generated dictionary, crosswalk and diagram, and the change rule.
