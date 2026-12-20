@@ -494,7 +494,12 @@
    "id": "device.platform_os",
    "concept": "Operating system family",
    "canonical": [
-    "Device.os_family"
+    "Device.os_family",
+    "CatalogEntry.os_family"
+   ],
+   "hirdir": [
+    "`catalog_entries.os_family`, written on each entry and on each device that names it (D-10)",
+    "P"
    ],
    "karvi": [
     "CSV `platform`, normalized to a built-in name such as `cisco_ios` (`cisco_iosxe` and `cisco_xe` read as `cisco_ios`); drives commands",
@@ -504,7 +509,7 @@
     "`system.version` from sysDescr (version, not family)",
     "I"
    ],
-   "mapping": "Same word, other meaning: karvi's platform is the OS family; sunstone's platform is the model. No inventory holds the OS family, so karvi cannot take its inventory from hirdir until one does (decision D-10).",
+   "mapping": "Decided 2026-12-20 (D-10): hirdir's catalog holds the OS family of each model, and a device carries its model's. Same word, other meaning: karvi's platform is the OS family; sunstone's platform is the model. karvi can take its inventory from hirdir's bundle once hirdir writes the family.",
    "tags": [
     "homonym",
     "gap"

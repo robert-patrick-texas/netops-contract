@@ -23,5 +23,7 @@ The first draft of contract 1.0.
   and `catalog_entries`, with the other spellings of each PID and its SNMP identifiers, so
   that a tool recognizes a model (D-21, version 1.2.0). The checker holds the catalog's rules,
   with five examples that must fail. A reader that takes no catalog passes it over.
+- A catalog entry may give its model's operating system family, `os_family`, in karvi's
+  built-in names. A device carries its model's family. hirdir owns both (D-10, version 1.3.0).
 - Examples that must pass and examples that must fail.
 - The checker, the generated dictionary, crosswalk and diagram, and the change rule.

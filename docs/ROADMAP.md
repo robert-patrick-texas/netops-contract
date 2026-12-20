@@ -19,7 +19,9 @@ project.
 - [ ] **lldp-runner writes neighbor observations** for sunstone's discovery.
 - [ ] **hirdir writes the catalog** in its bundle (D-21), and vakr reads it in its ADR-038
       phase 1b.
-- [ ] **karvi's inventory from a bundle**, as CSV, once D-10 is decided.
+- [ ] **hirdir writes each model's OS family** in its catalog and on each device (D-10,
+      contract 1.3.0).
+- [ ] **karvi's inventory from a bundle**, as CSV, once hirdir writes the OS family (D-10).
 - [ ] **Change bundles** from hirdir's audit trail (D-11).
 
 ## Done
