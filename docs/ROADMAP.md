@@ -17,9 +17,9 @@ project.
 - [ ] **The interface-name table checked** against walks of real devices that have `Hu`,
       `Twe`, `Fo` and `Et` ports (D-08).
 - [ ] **lldp-runner writes neighbor observations** for sunstone's discovery.
-- [ ] **hirdir writes each model's OS family** in its catalog and on each device (D-10,
-      contract 1.3.0).
-- [ ] **karvi's inventory from a bundle**, as CSV, once hirdir writes the OS family (D-10).
+- [ ] **hirdir writes each model's platform** and each item's own, on each catalog entry and
+      each device (D-10, contract 1.4.0).
+- [ ] **karvi's inventory from a bundle**, as CSV, once hirdir writes the platform (D-10).
 - [ ] **Change bundles** from hirdir's audit trail (D-11).
 
 ## Done

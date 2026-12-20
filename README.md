@@ -9,7 +9,7 @@ It was written for [hirdir](https://github.com/robert-patrick-texas/hirdir) (inv
 [sunstone](https://github.com/robert-patrick-texas/sunstone) (network maps), and is open to
 karvi (device automation) and lldp-runner (neighbor discovery).
 
-**Status: a draft.** Version 1.3.0 is not accepted yet ([decisions](docs/DECISIONS.md), D-15).
+**Status: a draft.** Version 1.4.0 is not accepted yet ([decisions](docs/DECISIONS.md), D-15).
 
 ## How it works
 
@@ -52,7 +52,7 @@ them. Another reads it. Neither needs the other to be running.
 
 `uv run contract/netops/tools/contract.py devices bundle.json > devices.csv` writes one CSV
 row for each device that a tool can connect to: `id`, `hid`, `name`, `fqdn`,
-`management_address`, `network`, `site`, `os_family`, `vendor`, `pid`, `model_name` and
+`management_address`, `network`, `site`, `platform`, `vendor`, `pid`, `model_name` and
 `admin_state`. It leaves out a device that is a draft or retired, removed from the bundle's
 audience, or without a management address, and names each one on stderr. A tool that reads
 a list of devices, such as karvi's inventory, then needs no reader of its own.

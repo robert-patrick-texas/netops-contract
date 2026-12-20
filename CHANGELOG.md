@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0 (2026-12-20)
+
+A draft fix of 1.3.0. It is still a draft of contract 1.0, not accepted yet (D-15).
+
+- The operating system family is named `platform`, as NetBox, Nautobot, Nornir and karvi
+  name it: `CatalogEntry.platform` and `Device.platform`, where 1.3.0 had `os_family`
+  (D-10, version 1.4.0). A device's platform is its own where it has one, else its model's,
+  so a model that runs two platforms holds the usual one or none. A draft fix: nothing read
+  `os_family`. The example of 1.3.0 is renamed `13-hirdir-platform.json`, with such a model.
+- `contract.py devices` writes the column `platform`, where it wrote `os_family`.
+- The invalid example `unknown-field.json` sends `model`, where it sent `platform`, which is
+  a field now.
+
 ## 1.3.0 (2026-12-20)
 
 The first release. It is a draft of contract 1.0, not accepted yet (D-15).

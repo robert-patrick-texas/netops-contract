@@ -476,7 +476,7 @@
     "`system.manufacturer`, `system.model` (observed)",
     "I"
    ],
-   "mapping": "sunstone's platform maps to pid only by hand: it is free text. SI-04 keeps platform as sunstone's own label and adds hirdir's fields.",
+   "mapping": "sunstone's platform maps to pid only by hand: it is free text. SI-04 adds hirdir's fields. sunstone is to rename its platform to model, since platform is the operating system family in hirdir, karvi and the contract (the Architect, 2026-12-20).",
    "tags": [
     "homonym",
     "lossy"
@@ -492,13 +492,13 @@
   },
   {
    "id": "device.platform_os",
-   "concept": "Operating system family",
+   "concept": "Platform: the operating system family",
    "canonical": [
-    "Device.os_family",
-    "CatalogEntry.os_family"
+    "Device.platform",
+    "CatalogEntry.platform"
    ],
    "hirdir": [
-    "`catalog_entries.os_family`, written on each entry and on each device that names it (D-10)",
+    "`catalog_entries.platform`, the model's usual platform, and `items.platform`, an item's own; written on each entry, and on each device as its own else its model's (P-393)",
     "P"
    ],
    "karvi": [
@@ -509,7 +509,7 @@
     "`system.version` from sysDescr (version, not family)",
     "I"
    ],
-   "mapping": "Decided 2026-12-20 (D-10): hirdir's catalog holds the OS family of each model, and a device carries its model's. Same word, other meaning: karvi's platform is the OS family; sunstone's platform is the model. karvi can take its inventory from hirdir's bundle once hirdir writes the family.",
+   "mapping": "Decided 2026-12-20 (D-10): the platform is the operating system family, as NetBox, Nautobot, Nornir and karvi name it. hirdir's catalog holds each model's usual platform, and a device has its own where it differs. karvi's CSV platform takes it as it is, once hirdir writes it. Same word, other meaning: sunstone's platform is the model, until sunstone renames it model (the Architect, 2026-12-20).",
    "tags": [
     "homonym",
     "gap"

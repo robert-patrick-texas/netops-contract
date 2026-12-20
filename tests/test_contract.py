@@ -178,7 +178,7 @@ def test_a_crosswalk_row_with_no_tag_has_no_empty_label(
     assert f"| {data['rows'][0]['mapping']} |" in page
 
 
-EXAMPLE_13 = contract.EXAMPLES / "valid" / "13-hirdir-os-family.json"
+EXAMPLE_13 = contract.EXAMPLES / "valid" / "13-hirdir-platform.json"
 
 
 def column(rows: list[list[str]], name: str) -> list[str]:
@@ -186,21 +186,26 @@ def column(rows: list[list[str]], name: str) -> list[str]:
     return [row[contract.DEVICE_COLUMNS.index(name)] for row in rows]
 
 
+def by_name(rows: list[list[str]], name: str) -> dict[str, str]:
+    """Return one column of the device list's rows, by each device's name."""
+    return dict(zip(column(rows, "name"), column(rows, name), strict=True))
+
+
 def test_the_device_list_holds_each_device_a_tool_can_reach() -> None:
-    """Two switches with their address, site and OS family; the device with no address is named."""
+    """Three switches with their address, site and platform; the device with no address is named."""
     rows, left = contract.device_rows(contract.load(EXAMPLE_13))
-    assert column(rows, "name") == ["exa-sw-01", "exa-sw-02"]
-    assert column(rows, "management_address") == ["192.0.2.30", "192.0.2.31"]
-    assert column(rows, "site") == ["exa", "exa"]
-    assert column(rows, "os_family") == ["cisco_ios", "juniper_junos"]
+    assert column(rows, "name") == ["exa-leaf-01", "exa-sw-01", "exa-sw-02"]
+    assert column(rows, "management_address") == ["192.0.2.32", "192.0.2.30", "192.0.2.31"]
+    assert column(rows, "site") == ["exa", "exa", "exa"]
+    assert column(rows, "platform") == ["cisco_nxos", "cisco_ios", "juniper_junos"]
     assert left == ["exa-pdu-01 (0193a8e2-6c1f-7a10-8b2c-3d4e5f001032): no management address"]
 
 
-def test_the_os_family_comes_from_the_catalog_entry() -> None:
-    """A device that gives no OS family takes its model's (D-10)."""
+def test_the_platform_comes_from_the_catalog_entry() -> None:
+    """A device that gives no platform takes its model's (D-10)."""
     bundle = contract.load(EXAMPLE_13)
-    del bundle["devices"][0]["os_family"]
-    assert column(contract.device_rows(bundle)[0], "os_family")[0] == "cisco_ios"
+    del bundle["devices"][0]["platform"]
+    assert by_name(contract.device_rows(bundle)[0], "platform")["exa-sw-01"] == "cisco_ios"
 
 
 def test_the_primary_address_goes_first() -> None:
@@ -210,9 +215,9 @@ def test_the_primary_address_goes_first() -> None:
         {"address": "2001:db8::30", "primary": False},
         {"address": "192.0.2.30", "primary": True},
     ]
-    assert column(contract.device_rows(bundle)[0], "management_address")[0] == "192.0.2.30"
+    assert by_name(contract.device_rows(bundle)[0], "management_address")["exa-sw-01"] == "192.0.2.30"
     bundle["devices"][0]["management_addresses"][1]["primary"] = False
-    assert column(contract.device_rows(bundle)[0], "management_address")[0] == "2001:db8::30"
+    assert by_name(contract.device_rows(bundle)[0], "management_address")["exa-sw-01"] == "2001:db8::30"
 
 
 def test_a_retired_or_removed_device_is_left_out() -> None:
@@ -222,7 +227,7 @@ def test_a_retired_or_removed_device_is_left_out() -> None:
     bundle["devices"][0]["record_status"] = "retired"
     bundle["devices"][1]["registrations"] = [{"system": "karvi", "status": "removed"}]
     rows, left = contract.device_rows(bundle)
-    assert rows == []
+    assert column(rows, "name") == ["exa-leaf-01"]
     assert [line.split(": ")[1] for line in left] == [
         "no management address",
         "retired",
@@ -235,7 +240,7 @@ def test_the_device_list_command(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert contract.cmd_devices(argparse.Namespace(bundle=str(EXAMPLE_13))) == 0
     out, err = capsys.readouterr()
     assert out.splitlines()[0] == ",".join(contract.DEVICE_COLUMNS)
-    assert len(out.splitlines()) == 3
+    assert len(out.splitlines()) == 4
     assert err.startswith("left out: exa-pdu-01 ")
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps({"contract": "netops/exchange/1"}))

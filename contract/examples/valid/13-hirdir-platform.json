@@ -1,6 +1,6 @@
 {
   "contract": "netops/exchange/1",
-  "contract_version": "1.3.0",
+  "contract_version": "1.4.0",
   "producer": {
     "system": "hirdir",
     "version": "0.9.30",
@@ -53,7 +53,7 @@
       "kind": "hardware",
       "type": "switch",
       "function": "access",
-      "os_family": "cisco_ios",
+      "platform": "cisco_ios",
       "sys_object_ids": [
         "1.3.6.1.4.1.9.1.2494"
       ]
@@ -68,7 +68,7 @@
       "kind": "hardware",
       "type": "switch",
       "function": "access",
-      "os_family": "juniper_junos",
+      "platform": "juniper_junos",
       "sys_object_ids": []
     },
     {
@@ -81,7 +81,20 @@
       "kind": "hardware",
       "type": "pdu",
       "function": null,
-      "os_family": null,
+      "platform": null,
+      "sys_object_ids": []
+    },
+    {
+      "id": "0193a8e2-6c1f-7a10-8b2c-3d4e5f000046",
+      "hid": "0193a8e2-6c1f-7a10-8b2c-3d4e5f000046",
+      "vendor_id": "0193a8e2-6c1f-7a10-8b2c-3d4e5f000050",
+      "pid": "N9K-C93180YC-FX",
+      "pid_aliases": [],
+      "model_name": "Nexus 93180YC-FX",
+      "kind": "hardware",
+      "type": "switch",
+      "function": "data-center",
+      "platform": null,
       "sys_object_ids": []
     }
   ],
@@ -108,7 +121,7 @@
       "kind": "hardware",
       "type": "switch",
       "function": "access",
-      "os_family": "cisco_ios",
+      "platform": "cisco_ios",
       "admin_state": "enabled",
       "updated_at": "2026-12-20T14:00:00Z"
     },
@@ -134,7 +147,7 @@
       "kind": "hardware",
       "type": "switch",
       "function": "access",
-      "os_family": "juniper_junos",
+      "platform": "juniper_junos",
       "admin_state": "enabled",
       "updated_at": "2026-12-20T14:00:00Z"
     },
@@ -152,7 +165,33 @@
       "kind": "hardware",
       "type": "pdu",
       "function": null,
-      "os_family": null,
+      "platform": null,
+      "admin_state": "enabled",
+      "updated_at": "2026-12-20T14:00:00Z"
+    },
+    {
+      "id": "0193a8e2-6c1f-7a10-8b2c-3d4e5f001033",
+      "hid": "0193a8e2-6c1f-7a10-8b2c-3d4e5f001033",
+      "name": "exa-leaf-01",
+      "hostname": "exa-leaf-01",
+      "fqdn": "exa-leaf-01.example.net",
+      "site_id": "0193a8e2-6c1f-7a10-8b2c-3d4e5f000010",
+      "form": "single",
+      "management_addresses": [
+        {
+          "address": "192.0.2.32",
+          "primary": true,
+          "network": null
+        }
+      ],
+      "vendor": "Cisco",
+      "pid": "N9K-C93180YC-FX",
+      "model_name": "Nexus 93180YC-FX",
+      "catalog_entry_hid": "0193a8e2-6c1f-7a10-8b2c-3d4e5f000046",
+      "kind": "hardware",
+      "type": "switch",
+      "function": "data-center",
+      "platform": "cisco_nxos",
       "admin_state": "enabled",
       "updated_at": "2026-12-20T14:00:00Z"
     }

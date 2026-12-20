@@ -931,7 +931,7 @@ DEVICE_COLUMNS = (
     "management_address",
     "network",
     "site",
-    "os_family",
+    "platform",
     "vendor",
     "pid",
     "model_name",
@@ -966,8 +966,8 @@ def left_out(device: Json, audience: str | None) -> str | None:
 def device_rows(bundle: Json) -> tuple[list[list[str]], list[str]]:
     """Flatten a bundle's devices into one row each, for a tool that takes a device list.
 
-    The address is the primary one, else the first. The OS family is the device's, else
-    its catalog entry's (D-10). The rows are sorted by name, without regard to case.
+    The address is the primary one, else the first. The platform is the device's, else its
+    catalog entry's (D-10). The rows are sorted by name, without regard to case.
 
     Args:
         bundle: A bundle that passed validate.
@@ -983,10 +983,10 @@ def device_rows(bundle: Json) -> tuple[list[list[str]], list[str]]:
         rows, left = device_rows(load(Path("bundle.json")))
     """
     sites = {site["id"]: site["code"] for site in bundle.get("sites", [])}
-    families: dict[str, str | None] = {}
+    platforms: dict[str, str | None] = {}
     for entry in bundle.get("catalog_entries", []):
         for key in {entry["id"], entry.get("hid", entry["id"])}:
-            families[key] = entry.get("os_family")
+            platforms[key] = entry.get("platform")
     rows: list[list[str]] = []
     left: list[str] = []
     for device in sorted(bundle.get("devices", []), key=lambda d: (d["name"].casefold(), d["id"])):
@@ -1000,7 +1000,7 @@ def device_rows(bundle: Json) -> tuple[list[list[str]], list[str]]:
             "management_address": address["address"],
             "network": address.get("network"),
             "site": sites.get(device.get("site_id")),
-            "os_family": device.get("os_family") or families.get(device.get("catalog_entry_hid")),
+            "platform": device.get("platform") or platforms.get(device.get("catalog_entry_hid")),
         }
         rows.append(["" if values.get(column) is None else str(values[column]) for column in DEVICE_COLUMNS])
     return rows, left
