@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-12-20)
 
-The first draft of contract 1.0.
+The first release. It is a draft of contract 1.0, not accepted yet (D-15).
 
 - The bundle: regions, sites, locations, operators, devices, device groups, interfaces,
   circuits, links, observations and tombstones, with keys, owners, units and rules.
