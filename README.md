@@ -9,7 +9,7 @@ It was written for [hirdir](https://github.com/robert-patrick-texas/hirdir) (inv
 [sunstone](https://github.com/robert-patrick-texas/sunstone) (network maps), and is open to
 karvi (device automation) and lldp-runner (neighbor discovery).
 
-**Status: a draft.** Version 1.4.0 is not accepted yet ([decisions](docs/DECISIONS.md), D-15).
+**Status: a draft.** Version 1.4.1 is not accepted yet ([decisions](docs/DECISIONS.md), D-15).
 
 ## How it works
 

@@ -1,9 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.4.1 (2026-12-24)
+
+A fix of `contract.py devices`. No field changes. It is still a draft of contract 1.0, not
+accepted yet (D-15).
 
 - `contract.py devices` gives no platform to a device that has none and names no model. Where
   a catalog entry's `hid` was null, such a device took that entry's platform.
+- The crosswalk gives sunstone's fields for a device's model and platform.
 
 ## 1.4.0 (2026-12-20)
 
