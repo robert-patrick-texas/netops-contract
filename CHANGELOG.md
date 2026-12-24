@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `contract.py devices` gives no platform to a device that has none and names no model. Where
+  a catalog entry's `hid` was null, such a device took that entry's platform.
+
 ## 1.4.0 (2026-12-20)
 
 A draft fix of 1.3.0. It is still a draft of contract 1.0, not accepted yet (D-15).

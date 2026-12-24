@@ -208,6 +208,14 @@ def test_the_platform_comes_from_the_catalog_entry() -> None:
     assert by_name(contract.device_rows(bundle)[0], "platform")["exa-sw-01"] == "cisco_ios"
 
 
+def test_a_device_with_no_model_takes_no_platform() -> None:
+    """A catalog entry whose hid is null is no device's model, so it gives no platform."""
+    bundle = contract.load(EXAMPLE_13)
+    device, entry = bundle["devices"][0], bundle["catalog_entries"][0]
+    device["platform"] = device["catalog_entry_hid"] = entry["hid"] = None
+    assert by_name(contract.device_rows(bundle)[0], "platform")["exa-sw-01"] == ""
+
+
 def test_the_primary_address_goes_first() -> None:
     """The primary address, wherever it is listed; with none primary, the first."""
     bundle = contract.load(EXAMPLE_13)
